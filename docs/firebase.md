@@ -18,8 +18,9 @@ O piloto foi publicado em [fute-io.vercel.app](https://fute-io.vercel.app), proj
 | `FUTEIO_FIREBASE_MODE` | `production` |
 | `FIREBASE_PROJECT_ID` | ID real do projeto |
 | `FIREBASE_SERVICE_ACCOUNT_JSON` | JSON completo da conta de serviço, segredo somente servidor |
-| `FIREBASE_ADMIN_UID` | UID exato do único administrador |
+| `FIREBASE_ADMIN_UID` | UID exato do administrador principal |
 | `ADMIN_EMAIL` | E-mail correspondente ao UID |
+| `ADDITIONAL_ADMIN_EMAILS` | Opcional: outros administradores, separados por vírgula. Entram somente com Google e têm notas e perfil próprios. Mudanças valem após nova publicação; retirar um e-mail encerra as sessões dele |
 | `FIREBASE_WEB_API_KEY` | API key Web Firebase (identificador público usado pelo Auth) |
 | `FIREBASE_WEB_APP_ID` | App ID Web registrado |
 | `AUTH_SECRET` | Aleatório, pelo menos 32 caracteres; não reutilizar emulador |

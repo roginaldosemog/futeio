@@ -354,6 +354,73 @@ test("Google rejects another account, wrong providers, tampered and stale tokens
   await assert.rejects(currentSession(request(initial.cookie)), isStatus(401));
 });
 
+test("an additional administrator signs in with Google under their own identity and loses access when removed", async () => {
+  const email = "additional-admin@example.test";
+  const idToken = await googleToken("additional-google-subject", email);
+  const denied = await anonymous();
+  await assert.rejects(loginAdministratorWithGoogle(request(denied.cookie), { idToken }), isStatus(401));
+  process.env.ADDITIONAL_ADMIN_EMAILS = ` other@example.test, ${email.toUpperCase()} `;
+  try {
+    const login = await loginAdministratorWithGoogle(request(denied.cookie), { idToken });
+    const session = await currentSession(request(login.cookie));
+    assert.equal(session.role, "ADMIN");
+    assert.equal(session.email, email);
+    assert.match(session.identityId, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-8[0-9a-f]{3}-[0-9a-f]{12}$/);
+    assert.notEqual(session.identityId, ADMIN_ID);
+    assert.equal(login.body.identityId, session.identityId);
+
+    // Ratings stay separate: neither administrator replaces the other's vote.
+    const created = await players.createPlayer(session, { name: "Cadastrado pelo segundo", initialRating: 4 });
+    await players.ratePlayer(admin, created.player.id, { rating: 8 });
+    const row = async (viewer: Session) => (await players.listPlayers(viewer)).find((player) => player.id === created.player.id);
+    assert.equal((await row(session))?.myRating, 4);
+    assert.equal((await row(admin))?.myRating, 8);
+    assert.equal((await players.getEvaluations(admin, created.player.id)).evaluationCount, 2);
+
+    // The app exchange keeps the same identity.
+    const proof = await csrfResponse(request(login.cookie));
+    const codeVerifier = "a".repeat(43);
+    const state = "b".repeat(43);
+    const granted = await authorizeNativeAdministrator(request(login.cookie, proof.body.csrfToken), { codeChallenge: createHash("sha256").update(codeVerifier).digest("base64url"), state });
+    const code = new URL(granted.body.redirectUrl).searchParams.get("code")!;
+    const native = await exchangeNativeAdministrator(nativeRequest(), { code, codeVerifier, state });
+    assert.equal((await currentSession(nativeRequest(native.body.token))).identityId, session.identityId);
+
+    // The owner keeps access, and the list never opens the password entry.
+    const owner = await administratorBrowser();
+    assert.equal((await currentSession(request(owner.cookie))).identityId, ADMIN_ID);
+    await assert.rejects(loginAdministrator(request(owner.cookie), { email, password: TEST_ADMIN_PASSWORD }), isStatus(401));
+
+    process.env.ADDITIONAL_ADMIN_EMAILS = "other@example.test";
+    await assert.rejects(currentSession(request(login.cookie)), isStatus(401));
+    await assert.rejects(currentSession(nativeRequest(native.body.token)), isStatus(401));
+    assert.equal((await currentSession(request(owner.cookie))).role, "ADMIN");
+  } finally { delete process.env.ADDITIONAL_ADMIN_EMAILS; }
+});
+
+test("the additional list accepts only a Google-verified address and never another account with the owner's", async () => {
+  const email = "password-only@example.test";
+  const { auth } = firebase();
+  const user = await auth.createUser({ email, password: TEST_ADMIN_PASSWORD, emailVerified: true });
+  process.env.ADDITIONAL_ADMIN_EMAILS = `${email},${TEST_ADMIN_EMAIL}`;
+  try {
+    const initial = await anonymous();
+    const raw = initial.cookie.split(";")[0]!.split("=")[1]!;
+    await firebase().db.collection("sessions").doc(secretHash(raw)).update({ role: "ADMIN", identityId: ADMIN_ID, groupId: GROUP_ID, authUid: user.uid, authTime: Math.floor(Date.now() / 1000) + 60 });
+    await assert.rejects(currentSession(request(initial.cookie)), isStatus(401));
+    const verified = await auth.verifyIdToken(await googleToken(), true);
+    const fresh = await anonymous();
+    const fault = mock.method(auth, "verifyIdToken", async () => ({ ...verified, uid: "another-account" }));
+    try { await assert.rejects(loginAdministratorWithGoogle(request(fresh.cookie), { idToken: "synthetic" }), isStatus(401)); }
+    finally { fault.mock.restore(); }
+    process.env.ADDITIONAL_ADMIN_EMAILS = "not-an-address";
+    assert.throws(() => config(), /ADDITIONAL_ADMIN_EMAILS/);
+  } finally {
+    delete process.env.ADDITIONAL_ADMIN_EMAILS;
+    await auth.deleteUser(user.uid);
+  }
+});
+
 test("Google cannot rotate one anonymous session into two administrator sessions", async () => {
   const initial = await anonymous();
   const idToken = await googleToken();

@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { Timestamp } from "firebase-admin/firestore";
-import type { DecodedIdToken } from "firebase-admin/auth";
+import type { DecodedIdToken, UserRecord } from "firebase-admin/auth";
 import type { components } from "../generated/api-types.ts";
 import { ADMIN_ID, GROUP_ID, HttpError, fields, requireAdmin, type Session } from "./context.ts";
 import { config, firebase } from "./firebase.ts";
@@ -77,11 +77,32 @@ async function stored(request: Request) {
   return { raw, ref, data };
 }
 
-async function verifyAdministrator(authUid: string, authTime: number) {
+type Administrator = { identityId: string; email: string };
+
+// Each additional administrator keeps their own ratings and profile, so the
+// identity comes from the Auth UID instead of sharing the owner's ADMIN_ID.
+function additionalAdministratorId(authUid: string) {
+  const hash = createHash("sha256").update(`futeio:administrator:v1:${authUid}`).digest("hex");
+  return `${hash.slice(0, 8)}-${hash.slice(8, 12)}-4${hash.slice(13, 16)}-8${hash.slice(17, 20)}-${hash.slice(20, 32)}`;
+}
+
+// The owner is bound to one UID. Additional administrators are bound to an
+// address that Google verified; removing it from the list ends their sessions.
+function administratorFor(user: Pick<UserRecord, "uid" | "email" | "emailVerified">, googleEmail: string | undefined): Administrator | undefined {
+  const { adminUid, adminEmail, additionalAdminEmails } = config();
+  const email = user.email?.toLowerCase();
+  if (user.uid === adminUid) return email === adminEmail ? { identityId: ADMIN_ID, email: adminEmail } : undefined;
+  if (!email || email === adminEmail || !user.emailVerified || googleEmail?.toLowerCase() !== email || !additionalAdminEmails.includes(email)) return undefined;
+  return { identityId: additionalAdministratorId(user.uid), email };
+}
+
+async function verifyAdministrator(authUid: string, authTime: number): Promise<Administrator> {
   try {
     const user = await firebase().auth.getUser(authUid);
     const validAfter = Math.floor(Date.parse(user.tokensValidAfterTime ?? "1970-01-01") / 1000);
-    if (authUid !== config().adminUid || user.disabled || user.email?.toLowerCase() !== config().adminEmail || !Number.isFinite(authTime) || validAfter > authTime) throw new HttpError(401, "Entre para continuar.");
+    const administrator = user.uid === authUid ? administratorFor(user, user.providerData.find((provider) => provider.providerId === "google.com")?.email) : undefined;
+    if (!administrator || user.disabled || !Number.isFinite(authTime) || validAfter > authTime) throw new HttpError(401, "Entre para continuar.");
+    return administrator;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     const code = (error as { code?: string }).code;
@@ -95,10 +116,11 @@ export async function currentSession(request: Request): Promise<Session> {
   if (!entry || entry.data.groupId !== GROUP_ID) throw new HttpError(401, "Entre para continuar.");
   const { data } = entry;
   const { db } = firebase();
-  if (data.role === "ADMIN" && data.identityId === ADMIN_ID && data.authUid === config().adminUid) {
-    await verifyAdministrator(data.authUid, data.authTime ?? 0);
-    const member = await db.doc(`groups/${GROUP_ID}/members/${ADMIN_ID}`).get();
-    return { role: "ADMIN", identityId: ADMIN_ID, groupId: GROUP_ID, email: config().adminEmail, ...(member.get("playerId") ? { playerId: String(member.get("playerId")) } : {}) };
+  if (data.role === "ADMIN" && data.identityId && data.authUid) {
+    const { identityId, email } = await verifyAdministrator(data.authUid, data.authTime ?? 0);
+    if (identityId !== data.identityId) throw new HttpError(401, "Entre para continuar.");
+    const member = await db.doc(`groups/${GROUP_ID}/members/${identityId}`).get();
+    return { role: "ADMIN", identityId, groupId: GROUP_ID, email, ...(member.get("playerId") ? { playerId: String(member.get("playerId")) } : {}) };
   }
   if (data.role === "PLAYER" && data.playerId && data.identityId) {
     const [player, member] = await db.getAll(db.doc(`groups/${GROUP_ID}/players/${data.playerId}`), db.doc(`groups/${GROUP_ID}/members/${data.identityId}`));
@@ -179,12 +201,14 @@ export async function loginAdministrator(request: Request, input: unknown) {
 }
 
 async function finishAdministratorLogin(request: Request, decoded: DecodedIdToken) {
-  const settings = config();
-  if (decoded.uid !== settings.adminUid || decoded.email?.toLowerCase() !== settings.adminEmail) throw new HttpError(401, "Conta não autorizada.");
+  const administrator = administratorFor({ uid: decoded.uid, email: decoded.email, emailVerified: decoded.email_verified === true },
+    decoded.firebase?.sign_in_provider === "google.com" ? decoded.email : undefined);
+  if (!administrator) throw new HttpError(401, "Conta não autorizada.");
+  const { identityId, email } = administrator;
   const { db } = firebase();
-  await db.doc(`groups/${GROUP_ID}/members/${ADMIN_ID}`).set({ identityId: ADMIN_ID, role: "ADMIN" }, { merge: true });
-  const setCookie = await replaceSession(request, { role: "ADMIN", identityId: ADMIN_ID, groupId: GROUP_ID, authUid: decoded.uid, authTime: decoded.auth_time }, ADMIN_TTL);
-  return { body: { role: "ADMIN", identityId: ADMIN_ID, groupId: GROUP_ID, email: settings.adminEmail }, cookie: setCookie };
+  await db.doc(`groups/${GROUP_ID}/members/${identityId}`).set({ identityId, role: "ADMIN" }, { merge: true });
+  const setCookie = await replaceSession(request, { role: "ADMIN", identityId, groupId: GROUP_ID, authUid: decoded.uid, authTime: decoded.auth_time }, ADMIN_TTL);
+  return { body: { role: "ADMIN", identityId, groupId: GROUP_ID, email }, cookie: setCookie };
 }
 
 export async function loginAdministratorWithGoogle(request: Request, input: unknown) {
@@ -292,7 +316,7 @@ export async function authorizeNativeAdministrator(request: Request, input: unkn
   if (!entry?.data.authUid || !Number.isFinite(entry.data.authTime)) throw new HttpError(401, "Entre para continuar.");
   const code = newSecret();
   const now = Date.now();
-  const grant: NativeGrant = { codeChallenge: body.codeChallenge, state: body.state, groupId: GROUP_ID, identityId: ADMIN_ID, authUid: entry.data.authUid, authTime: entry.data.authTime!, createdAt: Timestamp.fromMillis(now), expiresAt: Timestamp.fromMillis(now + GRANT_TTL) };
+  const grant: NativeGrant = { codeChallenge: body.codeChallenge, state: body.state, groupId: GROUP_ID, identityId: session.identityId, authUid: entry.data.authUid, authTime: entry.data.authTime!, createdAt: Timestamp.fromMillis(now), expiresAt: Timestamp.fromMillis(now + GRANT_TTL) };
   await firebase().db.collection("nativeLoginGrants").doc(secretHash(code)).create(grant);
   const url = new URL("futeio://auth/callback");
   url.searchParams.set("code", code);
@@ -308,18 +332,19 @@ export async function exchangeNativeAdministrator(request: Request, input: unkno
   const { db } = firebase();
   const reference = db.collection("nativeLoginGrants").doc(secretHash(body.code));
   const challenge = createHash("sha256").update(body.codeVerifier).digest("base64url");
-  const matches = (grant: NativeGrant | undefined) => grant && grant.groupId === GROUP_ID && grant.identityId === ADMIN_ID && grant.authUid === config().adminUid && Number.isFinite(grant.authTime) && grant.expiresAt instanceof Timestamp && grant.expiresAt.toMillis() > Date.now() && typeof grant.codeChallenge === "string" && typeof grant.state === "string" && equalSecret(grant.codeChallenge, challenge) && equalSecret(grant.state, body.state as string);
+  const matches = (grant: NativeGrant | undefined) => grant && grant.groupId === GROUP_ID && typeof grant.identityId === "string" && typeof grant.authUid === "string" && Number.isFinite(grant.authTime) && grant.expiresAt instanceof Timestamp && grant.expiresAt.toMillis() > Date.now() && typeof grant.codeChallenge === "string" && typeof grant.state === "string" && equalSecret(grant.codeChallenge, challenge) && equalSecret(grant.state, body.state as string);
   const preview = (await reference.get()).data() as NativeGrant | undefined;
   if (!matches(preview)) throw new HttpError(401, "Autorização indisponível. Entre novamente.");
-  await verifyAdministrator(preview!.authUid, preview!.authTime);
-  await rateLimit("admin-email-source", `${requestSource(request)}:${config().adminEmail}`, 5);
+  const { identityId, email } = await verifyAdministrator(preview!.authUid, preview!.authTime);
+  if (identityId !== preview!.identityId) throw new HttpError(401, "Autorização indisponível. Entre novamente.");
+  await rateLimit("admin-email-source", `${requestSource(request)}:${email}`, 5);
   const token = newSecret();
   const now = Date.now();
   const expiresAt = Timestamp.fromMillis(now + ADMIN_TTL * 1000);
-  const session: Session = { role: "ADMIN", identityId: ADMIN_ID, groupId: GROUP_ID, email: config().adminEmail };
+  const session: Session = { role: "ADMIN", identityId, groupId: GROUP_ID, email };
   await db.runTransaction(async tx => {
     const grant = (await tx.get(reference)).data() as NativeGrant | undefined;
-    if (!matches(grant) || grant!.authUid !== preview!.authUid || grant!.authTime !== preview!.authTime) throw new HttpError(401, "Autorização indisponível. Entre novamente.");
+    if (!matches(grant) || grant!.identityId !== identityId || grant!.authUid !== preview!.authUid || grant!.authTime !== preview!.authTime) throw new HttpError(401, "Autorização indisponível. Entre novamente.");
     tx.create(db.collection("sessions").doc(secretHash(token)), { ...session, transport: "NATIVE", authUid: grant!.authUid, authTime: grant!.authTime, createdAt: Timestamp.fromMillis(now), expiresAt });
     tx.delete(reference);
   });

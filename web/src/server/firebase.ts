@@ -13,11 +13,14 @@ export function config() {
   const secret = process.env.AUTH_SECRET ?? "";
   const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase() ?? "";
   const adminUid = process.env.FIREBASE_ADMIN_UID ?? "";
+  // Optional, comma separated. These people sign in with Google only.
+  const additionalAdminEmails = (process.env.ADDITIONAL_ADMIN_EMAILS ?? "").split(",").map((email) => email.trim().toLowerCase()).filter(Boolean);
   const apiKey = process.env.FIREBASE_WEB_API_KEY ?? "";
   const originUrl = new URL(origin);
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(originUrl.hostname);
   if (!["http:", "https:"].includes(originUrl.protocol) || originUrl.origin !== origin || originUrl.username || originUrl.password || (!local && originUrl.protocol !== "https:")) throw new Error("APP_ORIGIN must be an exact secure origin.");
   if (secret.length < 32 || !projectId || !adminUid || !adminEmail.includes("@") || !apiKey) throw new Error("Firebase server configuration is incomplete.");
+  if (additionalAdminEmails.some((email) => !/^[^\s@]+@[^\s@]+$/.test(email))) throw new Error("ADDITIONAL_ADMIN_EMAILS must be a comma separated list of e-mail addresses.");
   const hosts = [process.env.FIREBASE_AUTH_EMULATOR_HOST, process.env.FIRESTORE_EMULATOR_HOST, process.env.FIREBASE_STORAGE_EMULATOR_HOST];
   const storageAlias = process.env.STORAGE_EMULATOR_HOST;
   if (mode === "emulator") {
@@ -28,7 +31,7 @@ export function config() {
   } else if (projectId.startsWith("demo-") || hosts.some(Boolean) || storageAlias || originUrl.protocol !== "https:") {
     throw new Error("Production cannot use demo projects, emulators or an insecure origin.");
   }
-  return { mode, projectId, bucket, origin, secret, adminEmail, adminUid, apiKey };
+  return { mode, projectId, bucket, origin, secret, adminEmail, adminUid, additionalAdminEmails, apiKey };
 }
 
 function credential(projectId: string, mode: string) {

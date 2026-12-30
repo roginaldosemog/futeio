@@ -140,7 +140,7 @@ function ResultContent({ id, session }: { id: string; session: SessionResponse }
 }
 export function DrawResult({ id }: { id: string }) {
   return (
-    <PrivateWorkspace>
+    <PrivateWorkspace title="Times sorteados">
       {(session) => <ResultContent key={id} id={id} session={session} />}
     </PrivateWorkspace>
   );

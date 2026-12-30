@@ -5,7 +5,7 @@ import { currentSession, AccessError } from "../access/access-client";
 import { getEvaluations, getPlayer, ratePlayer } from "./players-client";
 import { PlayerProfile } from "./player-profile";
 
-jest.mock("next/navigation", () => ({ useRouter: jest.fn() }));
+jest.mock("next/navigation", () => ({ useRouter: jest.fn(), usePathname: () => "/jogadores/player-id" }));
 jest.mock("../access/access-client", () => ({
   ...jest.requireActual("../access/access-client"),
   currentSession: jest.fn(),
@@ -54,7 +54,9 @@ it("renders only the viewer's authorship and does not offer editing another play
 });
 it("updates one contribution and refreshes the consolidated rating", async () => {
   const user = userEvent.setup();
-  jest.mocked(ratePlayer).mockResolvedValue(undefined);
+  jest
+    .mocked(ratePlayer)
+    .mockResolvedValue({ rating: 8, evaluationCount: 1 } as Awaited<ReturnType<typeof ratePlayer>>);
   render(<PlayerProfile id="player" />);
   await user.selectOptions(await screen.findByRole("combobox"), "10");
   await user.click(screen.getByRole("button", { name: "Atualizar avaliação" }));

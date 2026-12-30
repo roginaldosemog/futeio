@@ -61,7 +61,7 @@ describe("AdminLogin", () => {
     const { unmount } = render(<AdminLogin googleConfig={googleConfig} />);
     const button = await screen.findByRole("button", { name: "Entrar com Google" });
     await userEvent.click(button);
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/administracao"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/jogadores"));
     expect(googleMock).toHaveBeenCalledWith("synthetic-id-token");
     expect(client.clear).toHaveBeenCalled();
     expect(loginMock).not.toHaveBeenCalled();
@@ -125,7 +125,7 @@ describe("AdminLogin", () => {
     render(<AdminLogin />);
     expect(replace).not.toHaveBeenCalled();
     await fillCredentials();
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/administracao"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/jogadores"));
     expect(screen.getByLabelText("Senha")).toHaveValue("");
   });
 

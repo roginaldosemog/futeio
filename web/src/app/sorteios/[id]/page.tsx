@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 export default async function DrawResultPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   return (
-    <AccessFrame title="Times prontos para jogar" wide>
+    <AccessFrame wide>
       <DrawResult id={id} />
     </AccessFrame>
   );

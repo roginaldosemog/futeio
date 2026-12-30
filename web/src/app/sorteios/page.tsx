@@ -7,11 +7,7 @@ export const metadata: Metadata = {
 };
 export default function DrawHistoryPage() {
   return (
-    <AccessFrame
-      title="Os times da turma"
-      description="Consulte os sorteios e as notas usadas em cada resultado."
-      wide
-    >
+    <AccessFrame wide>
       <DrawHistory />
     </AccessFrame>
   );

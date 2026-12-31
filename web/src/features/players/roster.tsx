@@ -19,7 +19,7 @@ function RosterContent({ session }: { session: SessionResponse }) {
   const admin = session.role === "ADMIN";
   const failure = query.isError ? (
     <div className="mt-8">
-      <p role="alert" className="text-[#8b3028]">
+      <p role="alert" className="text-danger">
         Não foi possível carregar os jogadores.
       </p>
       <button
@@ -45,7 +45,7 @@ function RosterContent({ session }: { session: SessionResponse }) {
       ) : null}
       {failure}
       {!players.length ? (
-        <p className="mt-10 text-[#3c5b4b]">
+        <p className="mt-10 text-muted">
           {admin
             ? "Nenhum jogador ainda. Cadastre o primeiro acima."
             : "O administrador ainda não cadastrou jogadores."}
@@ -58,7 +58,7 @@ function RosterContent({ session }: { session: SessionResponse }) {
             sort={view.sort}
             onSort={view.setSort}
           />
-          <div className="mt-6 flex justify-between gap-4 border-b border-[#6b8576] pb-3 text-sm font-semibold">
+          <div className="mt-6 flex justify-between gap-4 border-b border-edge pb-3 text-sm font-semibold">
             <p role="status">
               {view.search.trim()
                 ? `${view.visible.length} de ${players.length} jogadores`
@@ -67,7 +67,7 @@ function RosterContent({ session }: { session: SessionResponse }) {
             <p className="w-20 shrink-0">Sua nota</p>
           </div>
           {view.visible.length ? (
-            <ul aria-label="Jogadores da pelada" className="divide-y divide-[#d6e2db]">
+            <ul aria-label="Jogadores da pelada" className="divide-y divide-line">
               {view.visible.map((player) => (
                 <PlayerRow key={player.id} player={player} queryKey={queryKey} />
               ))}

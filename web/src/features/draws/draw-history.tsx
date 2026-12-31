@@ -25,7 +25,7 @@ function HistoryContent({ session }: { session: SessionResponse }) {
         <p role="status">Carregando sorteios...</p>
       ) : query.isError ? (
         <div>
-          <p role="alert" className="text-[#8b3028]">
+          <p role="alert" className="text-danger">
             Não foi possível carregar os sorteios.
           </p>
           <button className={`${secondaryClass} mt-5`} onClick={() => void query.refetch()}>
@@ -34,7 +34,7 @@ function HistoryContent({ session }: { session: SessionResponse }) {
         </div>
       ) : !query.data.length ? (
         <>
-          <p className="leading-relaxed text-[#3c5b4b]">
+          <p className="leading-relaxed text-muted">
             Nenhum sorteio ainda. Os times ficam guardados aqui.
           </p>
           {session.role === "ADMIN" ? (
@@ -46,18 +46,18 @@ function HistoryContent({ session }: { session: SessionResponse }) {
       ) : (
         <ol
           aria-label="Sorteios registrados"
-          className="divide-y divide-[#d6e2db] border-y border-[#d6e2db]"
+          className="divide-y divide-line border-y border-line"
         >
           {query.data.map((draw) => (
             <li key={draw.id}>
               <Link
                 href={`/sorteios/${draw.id}`}
-                className="flex min-h-16 flex-wrap items-center justify-between gap-4 rounded-lg py-4 hover:bg-[#edf3ef]"
+                className="flex min-h-16 flex-wrap items-center justify-between gap-4 rounded-lg py-4 hover:bg-tint"
               >
                 <p className="font-semibold underline underline-offset-4">
                   Times de {formatDate(draw.createdAt)}
                 </p>
-                <p className="text-sm text-[#3c5b4b]">
+                <p className="text-sm text-muted">
                   Diferença nas somas:{" "}
                   <strong className="tabular-nums">{formatRating(draw.spread)}</strong>
                 </p>

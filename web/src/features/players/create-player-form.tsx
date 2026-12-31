@@ -110,7 +110,7 @@ export function CreatePlayerForm({
       {ownProfileExists ? null : (
         <label className="mt-3 inline-flex min-h-12 cursor-pointer items-center gap-3">
           <input
-            className="size-5 shrink-0 accent-[#163b2a]"
+            className="size-5 shrink-0 accent-pitch"
             name="linkToCurrentAdministrator"
             type="checkbox"
             disabled={pending}
@@ -121,12 +121,12 @@ export function CreatePlayerForm({
         </label>
       )}
       {errorMessage ? (
-        <p className="mt-4 max-w-[65ch] text-[#8b3028]" role="alert" id={errorId}>
+        <p className="mt-4 max-w-[65ch] text-danger" role="alert" id={errorId}>
           {errorMessage}
         </p>
       ) : null}
       {notice ? (
-        <p className="mt-4 max-w-[65ch] text-[#3c5b4b]" role="status">
+        <p className="mt-4 max-w-[65ch] text-muted" role="status">
           {notice}
         </p>
       ) : null}

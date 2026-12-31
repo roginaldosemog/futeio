@@ -62,13 +62,13 @@ export function PlayerLinkControls({
   return (
     <section
       aria-labelledby="player-access-heading"
-      className="mt-12 border-t border-[#d6e2db] pt-8"
+      className="mt-12 border-t border-line pt-8"
       data-state={state.status}
     >
-      <h2 id="player-access-heading" className="text-2xl font-bold">
+      <h2 id="player-access-heading" className="font-display text-2xl">
         Acesso do jogador
       </h2>
-      <p className="mt-4 max-w-[65ch] leading-relaxed text-[#3c5b4b]">
+      <p className="mt-4 max-w-[65ch] leading-relaxed text-muted">
         Gerar outro link ou revogar o acesso encerra todas as sessões abertas com o link anterior. O
         perfil e as avaliações são preservados.
       </p>
@@ -89,7 +89,7 @@ export function PlayerLinkControls({
         </button>
       </div>
       {action ? (
-        <div className="mt-5 rounded-xl border border-[#6b8576] p-5">
+        <div className="mt-5 rounded-xl border border-edge p-5">
           <p className="font-semibold">
             {action === "rotate"
               ? "Substituir o link atual e encerrar as sessões?"
@@ -121,7 +121,7 @@ export function PlayerLinkControls({
       {url ? (
         <div className="mt-5">
           <p className="text-sm font-semibold">Link pessoal — compartilhe individualmente</p>
-          <p className="mt-3 select-all rounded-xl border border-[#6b8576] bg-white p-4 text-sm leading-relaxed break-all">
+          <p className="mt-3 select-all rounded-xl border border-edge bg-white p-4 text-sm leading-relaxed break-all">
             {url}
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
@@ -138,7 +138,7 @@ export function PlayerLinkControls({
         </div>
       ) : null}
       {error ? (
-        <p role="alert" className="mt-5 text-[#8b3028]">
+        <p role="alert" className="mt-5 text-danger">
           {error}
         </p>
       ) : null}

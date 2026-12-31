@@ -57,7 +57,7 @@ export function AdminLogin({ googleConfig, onAuthenticated }: { googleConfig?: G
       if (!isCurrent()) return;
       if (session.role !== "ADMIN") throw new AccessError(403);
       if (onAuthenticated) onAuthenticated();
-      else router.replace("/administracao");
+      else router.replace("/jogadores");
     } catch (error) {
       if (isCurrent()) setErrorMessage(googleLoginErrorMessage(error));
     } finally {
@@ -74,7 +74,7 @@ export function AdminLogin({ googleConfig, onAuthenticated }: { googleConfig?: G
       if (!mounted.current) return false;
       if (session.role !== "ADMIN") throw new AccessError(403);
       if (onAuthenticated) onAuthenticated();
-      else router.replace("/administracao");
+      else router.replace("/jogadores");
       return true;
     } catch (error) {
       if (mounted.current) setErrorMessage(loginErrorMessage(error));

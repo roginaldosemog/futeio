@@ -26,7 +26,7 @@ Integração e E2E iniciam emuladores próprios `demo-futeio-test` e recusam por
 
 ## Estrutura
 
-- `web/src/app`: interface e rotas REST Node em `api/v1`.
+- `web/src/app`: interface e rotas REST Node em `api/v1`. Veja [as páginas e seus estados](docs/web-estados.md).
 - `web/src/server`: autorização, validação e operações Firebase; regras puras em `domain`.
 - `mobile/`: React Native, Expo Router, TanStack Query e SecureStore. Veja [como executar](mobile/README.md).
 - `web/contracts/openapi.json`: contrato REST; `pnpm contracts:generate` gera os tipos compartilhados em `packages/contracts`.

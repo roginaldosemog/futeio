@@ -28,8 +28,8 @@ export async function getPlayer(id: string, signal?: AbortSignal): Promise<Playe
 export async function getEvaluations(id: string, signal?: AbortSignal): Promise<PlayerEvaluations> {
   return (await apiRequest(`players/${encodeURIComponent(id)}/evaluations`, { signal })).json();
 }
-export async function ratePlayer(id: string, rating: number): Promise<void> {
-  await apiMutation(`players/${encodeURIComponent(id)}/evaluations`, { rating });
+export async function ratePlayer(id: string, rating: number): Promise<PlayerEvaluations> {
+  return (await apiMutation(`players/${encodeURIComponent(id)}/evaluations`, { rating })).json();
 }
 export async function updatePlayer(id: string, name: string): Promise<void> {
   await apiMutation(`players/${encodeURIComponent(id)}/profile`, { name });

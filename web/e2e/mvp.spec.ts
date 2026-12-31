@@ -43,7 +43,7 @@ test('completes private profiles, current evaluations, a recorded draw and acces
   await page.getByLabel('E-mail', { exact: true }).fill(TEST_ADMIN_EMAIL);
   await page.getByLabel('Senha', { exact: true }).fill(TEST_ADMIN_PASSWORD);
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
-  await expect(page).toHaveURL(/\/administracao$/);
+  await expect(page).toHaveURL(/\/jogadores$/);
   const adminCsrf = (await (await page.request.get('/api/v1/auth/csrf')).json()).csrfToken as string;
   const headers = { Origin: origin, 'x-csrf-token': adminCsrf };
   const participants: { id: string; name: string; accessUrl: string }[] = [];
@@ -85,9 +85,9 @@ test('completes private profiles, current evaluations, a recorded draw and acces
     await member.getByLabel('Sua nota para este jogador', { exact: true }).selectOption('9');
     await member.getByRole('button', { name: 'Salvar avaliação', exact: true }).click();
     await expect(member.getByRole('status').filter({ hasText: 'Avaliação salva.' })).toBeVisible();
-    await member.getByRole('link', { name: 'Jogadores e avaliações', exact: true }).click();
+    await member.getByRole('link', { name: 'Jogadores', exact: true }).click();
     await member.getByLabel('Buscar jogador', { exact: true }).fill(colleague.name);
-    await expect(member.getByRole('list', { name: 'Jogadores da pelada' })).toContainText('Avaliação pendente');
+    await expect(member.getByRole('list', { name: 'Jogadores da pelada' })).toContainText('Falta a sua nota.');
     await member.getByRole('link').filter({ hasText: colleague.name }).click();
     await member.getByLabel('Sua nota para este jogador', { exact: true }).selectOption('8');
     await member.getByRole('button', { name: 'Salvar avaliação', exact: true }).click();
@@ -117,11 +117,24 @@ test('completes private profiles, current evaluations, a recorded draw and acces
     await expect(page.getByRole('table')).toContainText('MVP Jogador atualizado');
     await expect(page.getByRole('table')).toContainText('Administrador');
     await page.goto('/administracao/sorteios');
+    await expect(page).toHaveURL(/\/sortear$/);
     // Selection controls must expose each participant name to keyboard/screen reader users.
-    for (const player of participants) {
+    const search = page.getByRole('searchbox', { name: 'Buscar jogador', exact: true });
+    for (const [index, player] of participants.entries()) {
       const name = player.id === first.id ? 'MVP Jogador atualizado' : player.name;
-      await page.getByRole('checkbox', { name, exact: false }).check();
+      const box = page.getByRole('checkbox', { name, exact: false });
+      if (index < 3) {
+        // The keyboard path: Enter marks the first match and clears the search.
+        await search.fill(name);
+        await search.press('Enter');
+        await expect(search).toHaveValue('');
+        await expect(box).toBeChecked();
+      } else await box.check();
     }
+    await page.setViewportSize({ width: 320, height: 812 });
+    await expectNoHorizontalScroll(page);
+    await capturePage(page, testInfo.outputPath('small-mobile-draw-selection.png'));
+    await page.setViewportSize({ width: 1440, height: 1000 });
     const drawResponse = page.waitForResponse((response) => response.url().endsWith('/api/v1/draws') && response.request().method() === 'POST');
     await page.getByRole('button', { name: 'Sortear 4 times', exact: true }).click();
     const created = await drawResponse;

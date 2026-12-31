@@ -21,7 +21,7 @@ test("Google creates an administrator cookie through the real Auth emulator popu
   const popup = await openGoogleAccountPicker(page);
   await popup.getByText(TEST_ADMIN_EMAIL, { exact: true }).click();
   try {
-    await expect(page).toHaveURL(/\/administracao$/, { timeout: 20_000 });
+    await expect(page).toHaveURL(/\/jogadores$/, { timeout: 20_000 });
   } catch (error) {
     console.log(`[google-login-diagnostic] ${JSON.stringify({ path: new URL(page.url()).pathname, boundaries, alerts: await page.getByRole("alert").allTextContents(), popupClosed: popup.isClosed(), buttonEnabled: await button.isEnabled(), cookieNames: (await context.cookies()).map(cookie => cookie.name) })}`);
     throw error;

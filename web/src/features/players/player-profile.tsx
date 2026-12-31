@@ -84,7 +84,7 @@ function ProfileContent({ id, session }: { id: string; session: SessionResponse 
         </div>
       </div>
       <div className="mt-8 border-y border-[#d6e2db] py-6">
-        <p className="text-sm text-[#3c5b4b]">Nota consolidada</p>
+        <p className="text-sm text-[#3c5b4b]">Nota da turma</p>
         <p className="mt-1 text-4xl font-bold tabular-nums">
           {formatRating(table?.rating ?? player.rating)}
           <span className="ml-2 text-base font-normal text-[#3c5b4b]">/ 10</span>
@@ -187,7 +187,7 @@ function ProfileContent({ id, session }: { id: string; session: SessionResponse 
 
 export function PlayerProfile({ id }: { id: string }) {
   return (
-    <PrivateWorkspace>
+    <PrivateWorkspace title="Perfil do jogador">
       {(session) => <ProfileContent key={id} id={id} session={session} />}
     </PrivateWorkspace>
   );

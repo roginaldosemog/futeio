@@ -19,6 +19,7 @@ import { writeFailure } from "@/lib/write-outcome";
 import { createDraw } from "./draws-client";
 
 const DRAW_SIZE = 20;
+const TEAM_SIZE = 5;
 const linkClass = "inline-flex min-h-12 items-center font-semibold underline underline-offset-4";
 
 /**
@@ -32,6 +33,24 @@ const linkClass = "inline-flex min-h-12 items-center font-semibold underline und
  * - `uncertain`: it may have been recorded. Closed until the history is checked.
  */
 type DrawCreationPhase = "selecting" | "submitting" | "created" | "rejected" | "uncertain";
+
+/** One mark per place, in groups of a team. The count beside it says the same in text. */
+function Places({ taken }: { taken: number }) {
+  return (
+    <div aria-hidden="true" className="mb-3 flex gap-3">
+      {Array.from({ length: DRAW_SIZE / TEAM_SIZE }, (_, team) => (
+        <div key={team} className="flex flex-1 gap-1">
+          {Array.from({ length: TEAM_SIZE }, (_, place) => (
+            <span
+              key={place}
+              className={`h-2 flex-1 rounded-full transition-colors motion-reduce:transition-none ${team * TEAM_SIZE + place < taken ? "bg-pitch" : "bg-line"}`}
+            />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 function DrawCreationContent({ session }: { session: SessionResponse }) {
   const router = useRouter();
@@ -95,7 +114,7 @@ function DrawCreationContent({ session }: { session: SessionResponse }) {
   if (roster.isError)
     return (
       <div>
-        <p role="alert" className="text-[#8b3028]">
+        <p role="alert" className="text-danger">
           Não foi possível carregar os jogadores.
         </p>
         <button className={`${secondaryClass} mt-5`} onClick={() => void roster.refetch()}>
@@ -119,7 +138,7 @@ function DrawCreationContent({ session }: { session: SessionResponse }) {
     );
   return (
     <form onSubmit={submit} aria-busy={phase === "submitting"} data-state={phase}>
-      <p className="mb-5 max-w-[65ch] leading-relaxed text-[#3c5b4b]">
+      <p className="mb-5 max-w-[65ch] leading-relaxed text-muted">
         Marque os {DRAW_SIZE} jogadores de linha. Os goleiros ficam de fora.
       </p>
       <PlayerListToolbar
@@ -134,7 +153,7 @@ function DrawCreationContent({ session }: { session: SessionResponse }) {
         <label className="inline-flex min-h-12 cursor-pointer items-center gap-3">
           <input
             type="checkbox"
-            className="size-5 shrink-0 accent-[#163b2a]"
+            className="size-5 shrink-0 accent-pitch"
             checked={onlySelected}
             onChange={(event) => setOnlySelected(event.target.checked)}
           />
@@ -164,7 +183,7 @@ function DrawCreationContent({ session }: { session: SessionResponse }) {
           </button>
         ) : null}
       </div>
-      <fieldset disabled={!editable} className="mt-1 border-t border-[#6b8576]">
+      <fieldset disabled={!editable} className="mt-1 border-t border-edge">
         <legend className="sr-only">Quem vai jogar</legend>
         {!view.visible.length ? (
           <p className="py-6">
@@ -177,11 +196,11 @@ function DrawCreationContent({ session }: { session: SessionResponse }) {
         ) : (
           <ul className="grid gap-x-10 md:grid-cols-2">
             {view.visible.map((player) => (
-              <li key={player.id} className="border-b border-[#d6e2db]">
-                <label className="flex min-h-12 cursor-pointer items-center gap-4 py-2 has-disabled:cursor-not-allowed has-disabled:text-[#526e5e]">
+              <li key={player.id} className="border-b border-line">
+                <label className="-mx-2 flex min-h-12 cursor-pointer items-center gap-4 px-2 py-2 hover:bg-tint/50 has-checked:bg-tint has-checked:font-semibold has-disabled:cursor-not-allowed has-disabled:text-muted">
                   <input
                     type="checkbox"
-                    className="size-5 shrink-0 scroll-mt-4 scroll-mb-32 accent-[#163b2a]"
+                    className="size-5 shrink-0 scroll-mt-4 scroll-mb-32 accent-pitch"
                     checked={selected.has(player.id)}
                     disabled={full && !selected.has(player.id)}
                     onChange={() => toggle(player.id)}
@@ -196,7 +215,8 @@ function DrawCreationContent({ session }: { session: SessionResponse }) {
           </ul>
         )}
       </fieldset>
-      <div className="sticky bottom-0 -mx-2 border-t border-[#6b8576] bg-[#f7f9f8] px-2 py-3">
+      <div className="sticky bottom-0 -mx-2 border-t border-edge bg-ground px-2 py-3">
+        <Places taken={selected.size} />
         <div className="flex items-center justify-between gap-4">
           <p role="status" className="font-semibold tabular-nums">
             {selected.size} de {DRAW_SIZE} marcados
@@ -217,7 +237,7 @@ function DrawCreationContent({ session }: { session: SessionResponse }) {
           </p>
         ) : null}
         {creation.isError ? (
-          <p role="alert" className="mt-3 max-w-[65ch] text-[#8b3028]">
+          <p role="alert" className="mt-3 max-w-[65ch] text-danger">
             {creation.error instanceof AccessError && creation.error.status === 400
               ? `Confira a seleção: são necessários ${DRAW_SIZE} jogadores diferentes.`
               : "Não foi possível confirmar o sorteio. Confira o histórico antes de tentar novamente; ele pode ter sido registrado."}

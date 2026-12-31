@@ -49,7 +49,7 @@ function ProfileContent({ id, session }: { id: string; session: SessionResponse 
   if (profile.isError)
     return (
       <div>
-        <p role="alert" className="text-[#8b3028]">
+        <p role="alert" className="text-danger">
           Não foi possível abrir este perfil. Ele pode não estar disponível no seu grupo.
         </p>
         <button className={`${secondaryClass} mt-5`} onClick={() => void profile.refetch()}>
@@ -64,7 +64,7 @@ function ProfileContent({ id, session }: { id: string; session: SessionResponse 
     <div>
       <div className="flex flex-wrap items-center gap-6">
         {player.photoUrl ? (
-          <div className="size-24 shrink-0 overflow-hidden rounded-xl bg-[#d6e2db]">
+          <div className="size-24 shrink-0 overflow-hidden rounded-xl bg-line">
             {/* Private images must use the authenticated same-origin endpoint directly. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -77,20 +77,20 @@ function ProfileContent({ id, session }: { id: string; session: SessionResponse 
           </div>
         ) : null}
         <div className="min-w-0 flex-1">
-          <h2 className="text-3xl font-bold break-words [overflow-wrap:anywhere]">{player.name}</h2>
-          <p className="mt-2 text-[#3c5b4b]">
+          <h2 className="font-display text-2xl break-words [overflow-wrap:anywhere]">{player.name}</h2>
+          <p className="mt-2 text-muted">
             {player.isOwnProfile ? "Seu perfil" : "Jogador da pelada"}
           </p>
         </div>
       </div>
-      <div className="mt-8 border-y border-[#d6e2db] py-6">
-        <p className="text-sm text-[#3c5b4b]">Nota da turma</p>
-        <p className="mt-1 text-4xl font-bold tabular-nums">
+      <div className="mt-8 border-y border-line py-6">
+        <p className="text-sm text-muted">Nota da turma</p>
+        <p className="mt-1 font-display text-4xl tabular-nums">
           {formatRating(table?.rating ?? player.rating)}
-          <span className="ml-2 text-base font-normal text-[#3c5b4b]">/ 10</span>
+          <span className="ml-2 text-base font-normal text-muted">/ 10</span>
         </p>
         {table ? (
-          <p className="mt-3 text-sm leading-relaxed text-[#3c5b4b]">
+          <p className="mt-3 text-sm leading-relaxed text-muted">
             {table.evaluationCount}{" "}
             {table.evaluationCount === 1 ? "avaliação vigente" : "avaliações vigentes"}.{" "}
             {table.discardedPerSide
@@ -100,14 +100,14 @@ function ProfileContent({ id, session }: { id: string; session: SessionResponse 
         ) : null}
       </div>
       <section className="mt-8" aria-labelledby="rate-heading">
-        <h2 id="rate-heading" className="mb-5 text-2xl font-bold">
+        <h2 id="rate-heading" className="mb-5 font-display text-2xl">
           {player.isOwnProfile ? "Sua autoavaliação" : "Avaliar jogador"}
         </h2>
         {evaluations.isPending ? (
           <p role="status">Carregando sua avaliação...</p>
         ) : evaluations.isError ? (
           <div>
-            <p role="alert" className="text-[#8b3028]">
+            <p role="alert" className="text-danger">
               Não foi possível carregar as avaliações.
             </p>
             <button className={`${secondaryClass} mt-4`} onClick={() => void evaluations.refetch()}>
@@ -128,17 +128,17 @@ function ProfileContent({ id, session }: { id: string; session: SessionResponse 
           </p>
         ) : null}
         {rating.isError ? (
-          <p role="alert" className="mt-5 text-[#8b3028]">
+          <p role="alert" className="mt-5 text-danger">
             Não foi possível salvar sua avaliação. Confira a nota e tente novamente.
           </p>
         ) : null}
       </section>
       {table ? (
-        <section className="mt-12 border-t border-[#d6e2db] pt-8" aria-labelledby="ratings-heading">
-          <h2 id="ratings-heading" className="text-2xl font-bold">
+        <section className="mt-12 border-t border-line pt-8" aria-labelledby="ratings-heading">
+          <h2 id="ratings-heading" className="font-display text-2xl">
             Avaliações recebidas
           </h2>
-          <p className="mt-4 max-w-[65ch] text-sm leading-relaxed text-[#3c5b4b]">
+          <p className="mt-4 max-w-[65ch] text-sm leading-relaxed text-muted">
             {session.role === "ADMIN"
               ? "Como administrador, você pode ver os autores. Cada pessoa altera somente a própria nota."
               : "Somente sua autoria é identificada. As outras avaliações são anônimas para os jogadores."}
@@ -146,7 +146,7 @@ function ProfileContent({ id, session }: { id: string; session: SessionResponse 
           <table className="mt-6 w-full border-collapse text-left">
             <caption className="sr-only">Notas recebidas por {player.name}</caption>
             <thead>
-              <tr className="border-b border-[#6b8576]">
+              <tr className="border-b border-edge">
                 <th scope="col" className="py-3 pr-4 font-semibold">
                   Avaliador
                 </th>
@@ -157,7 +157,7 @@ function ProfileContent({ id, session }: { id: string; session: SessionResponse 
             </thead>
             <tbody>
               {table.evaluations.map((row, index) => (
-                <tr key={index} className="border-b border-[#d6e2db]">
+                <tr key={index} className="border-b border-line">
                   <td className="py-4 pr-4 break-words [overflow-wrap:anywhere]">
                     {row.isOwn
                       ? `Você${row.authorName ? ` · ${row.authorName}` : ""}`

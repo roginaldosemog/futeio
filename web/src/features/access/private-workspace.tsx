@@ -8,11 +8,11 @@ import { AccessError, logout, type SessionResponse } from "./access-client";
 import { useSessionGate } from "./session-gate";
 
 export const buttonClass =
-  "inline-flex min-h-12 items-center justify-center rounded-xl bg-[#163b2a] px-5 py-3 font-semibold text-white transition-colors hover:bg-[#22533d] disabled:cursor-not-allowed disabled:bg-[#d6e2db] disabled:text-[#3c5b4b] motion-reduce:transition-none";
+  "inline-flex min-h-12 items-center justify-center rounded-xl bg-pitch px-5 py-3 font-semibold text-white transition-colors hover:bg-pitch-deep disabled:cursor-not-allowed disabled:bg-line disabled:text-muted motion-reduce:transition-none";
 export const secondaryClass =
-  "inline-flex min-h-12 items-center justify-center rounded-xl border border-[#6b8576] px-5 py-3 font-semibold transition-colors hover:bg-[#e7efea] disabled:cursor-not-allowed disabled:text-[#6b8576] motion-reduce:transition-none";
+  "inline-flex min-h-12 items-center justify-center rounded-xl border border-edge px-5 py-3 font-semibold transition-colors hover:bg-tint disabled:cursor-not-allowed disabled:text-edge motion-reduce:transition-none";
 export const inputClass =
-  "mt-2 block min-h-12 w-full rounded-xl border border-[#6b8576] bg-white px-4 py-3 text-base text-[#163b2a] placeholder:text-[#526e5e]";
+  "mt-2 block min-h-12 w-full rounded-xl border border-edge bg-white px-4 py-3 text-base text-ink placeholder:text-muted";
 
 export function denied(error: unknown) {
   return error instanceof AccessError && error.status === 401;
@@ -72,7 +72,7 @@ function WorkspaceNavigation({ session }: { session: SessionResponse }) {
                 key={href}
                 href={href}
                 aria-current={current ? "page" : undefined}
-                className="inline-flex min-h-12 items-center border-b-2 border-transparent font-semibold text-[#3c5b4b] hover:text-[#163b2a] aria-[current=page]:border-[#163b2a] aria-[current=page]:text-[#163b2a]"
+                className="inline-flex min-h-12 items-center border-b-4 border-transparent pt-1 font-semibold text-chalk hover:text-white aria-[current=page]:border-bib aria-[current=page]:text-white"
               >
                 {label}
               </Link>
@@ -80,7 +80,7 @@ function WorkspaceNavigation({ session }: { session: SessionResponse }) {
           })}
         <button
           type="button"
-          className="ml-auto min-h-12 text-[#3c5b4b] underline underline-offset-4 disabled:cursor-wait"
+          className="ml-auto min-h-12 text-chalk underline underline-offset-4 disabled:cursor-wait"
           disabled={pending}
           onClick={exit}
         >
@@ -88,7 +88,7 @@ function WorkspaceNavigation({ session }: { session: SessionResponse }) {
         </button>
       </nav>
       {error ? (
-        <p role="alert" className="mt-3 text-sm text-[#8b3028]">
+        <p role="alert" className="py-3 text-sm font-semibold text-white">
           Não foi possível sair. Tente novamente.
         </p>
       ) : null}
@@ -109,10 +109,11 @@ function WorkspaceSession({
   return (
     <>
       {/* The space is reserved so the page does not move once the session is confirmed. */}
-      <div className="min-h-12 border-b border-[#d6e2db]">
+      {/* One pixel over the header, or a hairline shows between them at fractional zooms. */}
+      <div className="bleed-pitch on-pitch -mt-px min-h-12">
         {gate.status === "granted" ? <WorkspaceNavigation session={gate.session} /> : null}
       </div>
-      <h1 className="mt-6 mb-5 text-3xl leading-tight font-bold tracking-[-0.025em] text-balance sm:text-4xl">
+      <h1 className="font-display mt-6 mb-4 sm:mt-8 sm:mb-5 text-3xl leading-tight text-balance sm:text-4xl">
         {title}
       </h1>
       {gate.status === "granted" ? (
@@ -121,7 +122,7 @@ function WorkspaceSession({
         <p role="status">Verificando seu acesso...</p>
       ) : (
         <>
-          <p role="alert" className="text-[#8b3028]">
+          <p role="alert" className="text-danger">
             Não foi possível verificar seu acesso.
           </p>
           <button className={`${secondaryClass} mt-5`} onClick={gate.retry}>

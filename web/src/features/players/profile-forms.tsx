@@ -50,7 +50,7 @@ export function RatingForm({
           ))}
         </select>
       </div>
-      <p className="mt-3 max-w-[60ch] text-sm leading-relaxed text-[#3c5b4b]">
+      <p className="mt-3 max-w-[60ch] text-sm leading-relaxed text-muted">
         {current === undefined
           ? "Você ainda não avaliou este jogador."
           : `Sua nota vigente é ${current}. Uma nova nota substitui a anterior.`}
@@ -137,10 +137,10 @@ export function ProfileEditor({
   return (
     <section
       aria-labelledby="edit-profile-heading"
-      className="mt-12 border-t border-[#d6e2db] pt-8"
+      className="mt-12 border-t border-line pt-8"
       aria-busy={pending}
     >
-      <h2 id="edit-profile-heading" className="text-2xl font-bold">
+      <h2 id="edit-profile-heading" className="font-display text-2xl">
         Editar perfil
       </h2>
       <form className="mt-6" onSubmit={saveName}>
@@ -173,7 +173,7 @@ export function ProfileEditor({
             id="profile-photo"
             type="file"
             accept="image/jpeg,image/png"
-            className="mt-3 block w-full max-w-lg text-sm file:mr-4 file:min-h-12 file:rounded-xl file:border file:border-[#6b8576] file:bg-white file:px-4 file:py-3 file:font-semibold file:text-[#163b2a]"
+            className="mt-3 block w-full max-w-lg text-sm file:mr-4 file:min-h-12 file:rounded-xl file:border file:border-edge file:bg-white file:px-4 file:py-3 file:font-semibold file:text-ink"
             onChange={(event) => {
               setFile(event.target.files?.[0] ?? null);
               setError(undefined);
@@ -181,7 +181,7 @@ export function ProfileEditor({
             disabled={pending}
           />
         </label>
-        <p className="mt-3 text-sm leading-relaxed text-[#3c5b4b]">
+        <p className="mt-3 text-sm leading-relaxed text-muted">
           JPEG ou PNG, até 2 MB. A foto fica visível apenas para o grupo.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
@@ -206,7 +206,7 @@ export function ProfileEditor({
         </p>
       ) : null}
       {error ? (
-        <p role="alert" className="mt-5 text-[#8b3028]">
+        <p role="alert" className="mt-5 text-danger">
           {error}
         </p>
       ) : null}

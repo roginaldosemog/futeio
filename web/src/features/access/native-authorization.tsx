@@ -7,7 +7,7 @@ import type { GoogleAuthConfig } from "./google-auth";
 import type { components } from "@futeio/contracts";
 
 type State = "loading" | "login" | "ready" | "sending" | "complete" | "failed";
-const action = "mt-6 flex min-h-13 w-full items-center justify-center rounded-xl bg-[#163b2a] px-5 py-3 text-center text-base font-semibold text-white transition-colors hover:bg-[#22533d] disabled:cursor-wait disabled:bg-[#d6e2db] disabled:text-[#3c5b4b] motion-reduce:transition-none";
+const action = "mt-6 flex min-h-13 w-full items-center justify-center rounded-xl bg-pitch px-5 py-3 text-center text-base font-semibold text-white transition-colors hover:bg-pitch-deep disabled:cursor-wait disabled:bg-line disabled:text-muted motion-reduce:transition-none";
 
 function checkedRedirect(value: unknown, state: string): string {
   if (typeof value !== "string") throw new AccessError(503);
@@ -65,13 +65,13 @@ export function NativeAuthorization({ codeChallenge, state, googleConfig }: { co
     } finally { lock.current = false; }
   }
 
-  return <div className="text-base leading-relaxed text-[#3c5b4b]">
-    {error ? <p role="alert" className="mb-5 text-[#8a2632]">{error}</p> : null}
+  return <div className="text-base leading-relaxed text-muted">
+    {error ? <p role="alert" className="mb-5 text-danger">{error}</p> : null}
     {status === "loading" ? <p role="status">Verificando seu acesso...</p> : null}
     {status === "login" ? <><p className="mb-6">Entre com sua conta de administrador. Depois você poderá autorizar o aplicativo.</p><AdminLogin googleConfig={googleConfig} onAuthenticated={retryVerification} /></> : null}
     {status === "ready" || status === "sending" ? <>
       <p>O aplicativo Fute.io terá acesso de administrador para gerenciar jogadores, avaliações e sorteios.</p>
-      <p className="mt-4 font-semibold text-[#163b2a]">Só autorize se você iniciou esta entrada no seu próprio celular.</p>
+      <p className="mt-4 font-semibold text-ink">Só autorize se você iniciou esta entrada no seu próprio celular.</p>
       <button type="button" className={action} disabled={status === "sending"} onClick={() => { void authorize(); }}>{status === "sending" ? "Autorizando..." : "Autorizar aplicativo"}</button>
     </> : null}
     {status === "complete" && redirect ? <><p>Acesso autorizado. Volte ao aplicativo para concluir a entrada.</p><a className={action} href={redirect} rel="noreferrer">Voltar ao aplicativo</a></> : null}

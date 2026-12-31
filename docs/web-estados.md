@@ -1,6 +1,6 @@
 # Estados do website
 
-Atualizado em 2026-12-30. Equivalente no aplicativo: [estados do aplicativo](mobile-estados.md).
+Atualizado em 2026-12-31. Equivalente no aplicativo: [estados do aplicativo](mobile-estados.md).
 
 ## Páginas
 
@@ -9,11 +9,15 @@ Atualizado em 2026-12-30. Equivalente no aplicativo: [estados do aplicativo](mob
 | `/jogadores` | Lista com busca, ordem por nome ou nota e a nota de quem está usando. O administrador também cadastra aqui. É o destino do login. |
 | `/jogadores/[id]` | Perfil, avaliações recebidas, foto e link de acesso. |
 | `/sortear` | O administrador marca os 20 jogadores e sorteia. |
-| `/sorteios`, `/sorteios/[id]` | Histórico e resultado. |
+| `/sorteios`, `/sorteios/[id]` | Histórico e resultado, com envio pelo WhatsApp ou cópia do texto. |
 
 `/administracao` e suas subpáginas redirecionam (`web/next.config.ts`). O aplicativo mantém as próprias rotas.
 
 A ordem por nota usa os valores de quando foi escolhida: corrigir uma nota não tira a linha do lugar. Escolher a ordem de novo aplica os valores atuais.
+
+## Aparência
+
+Cores e fonte ficam em `web/src/app/globals.css`; os componentes usam os nomes (`bg-pitch`, `text-muted`, `font-display`), sem valores soltos. Cada time tem uma cor de colete (`team-1` a `team-4`) e o número sempre escrito, para a cor não ser o único sinal. Em superfície escura, `on-pitch` troca a cor do foco. A fonte Archivo é baixada no build e servida pelo próprio site.
 
 ## Fluxos
 

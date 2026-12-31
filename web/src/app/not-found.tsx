@@ -9,7 +9,7 @@ export default function NotFound() {
     >
       <Link
         href="/"
-        className="inline-flex min-h-12 items-center rounded-xl bg-[#163b2a] px-5 py-3 font-semibold text-white hover:bg-[#22533d]"
+        className="inline-flex min-h-12 items-center rounded-xl bg-pitch px-5 py-3 font-semibold text-white hover:bg-pitch-deep"
       >
         Voltar ao início
       </Link>

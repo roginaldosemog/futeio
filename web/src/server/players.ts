@@ -4,7 +4,7 @@ import { FieldPath, FieldValue, Timestamp, type DocumentData, type DocumentSnaps
 import sharp from "sharp";
 import type { components } from "../generated/api-types.ts";
 import { firebase, config } from "./firebase.ts";
-import { ADMIN_ID, GROUP_ID, HttpError, fields, integerRating, playerName, requireAdmin, requireId, type Session } from "./context.ts";
+import { GROUP_ID, HttpError, fields, integerRating, playerName, requireAdmin, requireId, type Session } from "./context.ts";
 import { calculateRating, discardedPerSide, RATING_CALCULATION_VERSION } from "./domain/calculate-rating.ts";
 import { savePhoto, readPhoto, deletePhoto as deleteStoredPhoto } from "./photos.ts";
 
@@ -89,7 +89,7 @@ export async function createPlayer(session: Session, body: unknown): Promise<Sch
   const initialRating = integerRating(input.initialRating);
   if (input.linkToCurrentAdministrator !== undefined && typeof input.linkToCurrentAdministrator !== "boolean") throw new HttpError(400, "Dados inválidos.");
   const own = input.linkToCurrentAdministrator === true;
-  const identityId = own ? ADMIN_ID : randomUUID();
+  const identityId = own ? session.identityId : randomUUID();
   const id = randomUUID();
   const credential = newCredential();
   const { db } = firebase();
@@ -97,7 +97,7 @@ export async function createPlayer(session: Session, body: unknown): Promise<Sch
     const membership = reference.collection("members").doc(identityId);
     if (own) {
       const member = await transaction.get(membership);
-      const existing = await transaction.get(reference.collection("players").where("identityId", "==", ADMIN_ID).limit(1));
+      const existing = await transaction.get(reference.collection("players").where("identityId", "==", session.identityId).limit(1));
       if (member.data()?.playerId || !existing.empty) throw new HttpError(409, "Já existe um perfil para o administrador neste grupo.");
     }
     const now = Timestamp.now();
@@ -107,7 +107,7 @@ export async function createPlayer(session: Session, body: unknown): Promise<Sch
       credentialHash: credential.hash, credentialVersion: 1, createdAt: now, updatedAt: now,
     });
     transaction.set(membership, { identityId, role: own ? "ADMIN" : "PLAYER", playerId: id }, { merge: true });
-    transaction.create(player.collection("evaluations").doc(ADMIN_ID), { identityId: ADMIN_ID, rating: initialRating, updatedAt: now });
+    transaction.create(player.collection("evaluations").doc(session.identityId), { identityId: session.identityId, rating: initialRating, updatedAt: now });
     transaction.create(db.collection("playerCredentials").doc(credential.hash), {
       groupId: GROUP_ID, playerId: id, identityId, version: 1, createdAt: now,
     });

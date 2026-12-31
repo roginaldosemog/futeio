@@ -77,8 +77,8 @@ export function PlayerAccess() {
   if (!valid)
     return (
       <div>
-        <h2 className="text-xl font-bold">Link indisponível</h2>
-        <p className="mt-4 leading-relaxed text-[#3c5b4b]">
+        <h2 className="font-display text-xl">Link indisponível</h2>
+        <p className="mt-4 leading-relaxed text-muted">
           Este link está incompleto, inválido ou foi substituído. Peça um novo link ao administrador
           da sua pelada.
         </p>
@@ -86,7 +86,7 @@ export function PlayerAccess() {
     );
   return (
     <div aria-busy={pending}>
-      <p className="leading-relaxed text-[#3c5b4b]">
+      <p className="leading-relaxed text-muted">
         Seu link pessoal permite acessar o grupo, editar seu perfil e avaliar a turma. Guarde o link
         e não o compartilhe com outras pessoas.
       </p>
@@ -99,7 +99,7 @@ export function PlayerAccess() {
         {pending || completed ? "Entrando..." : "Entrar na pelada"}
       </button>
       {error ? (
-        <p role="alert" className="mt-5 text-[#8b3028]">
+        <p role="alert" className="mt-5 text-danger">
           {error}
         </p>
       ) : null}

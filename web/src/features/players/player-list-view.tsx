@@ -106,7 +106,7 @@ export function PlayerListToolbar({
           />
         </label>
         {hint ? (
-          <p id={hintId} role="status" className="mt-2 text-sm text-[#3c5b4b]">
+          <p id={hintId} role="status" className="mt-2 text-sm text-muted">
             {hint}
           </p>
         ) : null}
@@ -119,14 +119,14 @@ export function PlayerListToolbar({
         <p aria-hidden="true" className="font-semibold">
           Ordenar por
         </p>
-        <div className="flex rounded-xl border border-[#6b8576] bg-white sm:mt-2">
+        <div className="flex rounded-xl border border-edge bg-white sm:mt-2">
           {sortOptions.map((option) => (
             <button
               key={option.value}
               type="button"
               aria-pressed={sort === option.value}
               onClick={() => onSort(option.value)}
-              className="min-h-12 px-5 font-semibold transition-colors first:rounded-l-[11px] last:rounded-r-[11px] hover:bg-[#e7efea] aria-pressed:bg-[#163b2a] aria-pressed:text-white motion-reduce:transition-none"
+              className="min-h-12 px-5 font-semibold transition-colors first:rounded-l-[11px] last:rounded-r-[11px] hover:bg-tint aria-pressed:bg-pitch aria-pressed:text-white motion-reduce:transition-none"
             >
               {option.label}
             </button>

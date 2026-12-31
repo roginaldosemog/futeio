@@ -35,11 +35,11 @@ export function AdminLoginForm({
       <label className="block text-base font-semibold" htmlFor={emailId}>
         E-mail
       </label>
-      <p className="mt-2 text-sm leading-relaxed text-[#3c5b4b]" id={hintId}>
+      <p className="mt-2 text-sm leading-relaxed text-muted" id={hintId}>
         Use o e-mail autorizado para administrar a pelada.
       </p>
       <input
-        className="mt-3 min-h-13 w-full rounded-xl border border-[#6b8576] bg-white px-4 py-3 text-base text-[#163b2a] caret-[#286548] disabled:bg-[#edf2ef] disabled:text-[#3c5b4b]"
+        className="mt-3 min-h-13 w-full rounded-xl border border-edge bg-white px-4 py-3 text-base text-ink caret-pitch disabled:bg-tint disabled:text-muted"
         id={emailId}
         name="email"
         type="email"
@@ -58,7 +58,7 @@ export function AdminLoginForm({
         Senha
       </label>
       <input
-        className="mt-3 min-h-13 w-full rounded-xl border border-[#6b8576] bg-white px-4 py-3 text-base text-[#163b2a] caret-[#286548] disabled:bg-[#edf2ef] disabled:text-[#3c5b4b]"
+        className="mt-3 min-h-13 w-full rounded-xl border border-edge bg-white px-4 py-3 text-base text-ink caret-pitch disabled:bg-tint disabled:text-muted"
         id={passwordId}
         name="password"
         type="password"
@@ -71,7 +71,7 @@ export function AdminLoginForm({
         onChange={(event) => setPassword(event.target.value)}
       />
       <button
-        className="mt-5 min-h-13 w-full rounded-xl bg-[#163b2a] px-5 py-3 text-base font-semibold text-white transition-colors hover:bg-[#22533d] disabled:cursor-wait disabled:bg-[#d6e2db] disabled:text-[#3c5b4b] motion-reduce:transition-none"
+        className="mt-5 min-h-13 w-full rounded-xl bg-pitch px-5 py-3 text-base font-semibold text-white transition-colors hover:bg-pitch-deep disabled:cursor-wait disabled:bg-line disabled:text-muted motion-reduce:transition-none"
         type="submit"
         disabled={pending}
       >
@@ -79,21 +79,21 @@ export function AdminLoginForm({
       </button>
 
       {onGoogleLogin ? <>
-        <p className="my-4 text-center text-sm text-[#3c5b4b]">ou</p>
+        <p className="my-4 text-center text-sm text-muted">ou</p>
         <button type="button" onClick={() => void onGoogleLogin()}
-          className="min-h-13 w-full rounded-xl border border-[#6b8576] bg-white px-5 py-3 text-base font-semibold text-[#163b2a] transition-colors hover:bg-[#edf2ef] disabled:cursor-wait disabled:bg-[#edf2ef] disabled:text-[#3c5b4b] motion-reduce:transition-none"
+          className="min-h-13 w-full rounded-xl border border-edge bg-white px-5 py-3 text-base font-semibold text-ink transition-colors hover:bg-tint disabled:cursor-wait disabled:bg-tint disabled:text-muted motion-reduce:transition-none"
           disabled={pending || googleState === "loading"}>
           {googleState === "loading" ? "Preparando Google..." : googleState === "failed" ? "Tentar carregar Google novamente" : "Entrar com Google"}
         </button>
-        {googleState === "failed" ? <p className="mt-3 text-sm leading-relaxed text-[#3c5b4b]" role="status">O login Google não carregou. Tente novamente ou use e-mail e senha.</p> : null}
+        {googleState === "failed" ? <p className="mt-3 text-sm leading-relaxed text-muted" role="status">O login Google não carregou. Tente novamente ou use e-mail e senha.</p> : null}
       </> : null}
 
       {errorMessage ? (
-        <p className="mt-6 text-base leading-relaxed text-[#8b3028]" id={errorId} role="alert">
+        <p className="mt-6 text-base leading-relaxed text-danger" id={errorId} role="alert">
           {errorMessage}
         </p>
       ) : null}
-      <p className="mt-6 text-sm leading-relaxed text-[#3c5b4b]">
+      <p className="mt-6 text-sm leading-relaxed text-muted">
         Acesso exclusivo ao administrador da pelada.
       </p>
     </form>

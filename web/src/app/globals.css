@@ -1,13 +1,44 @@
 @import "tailwindcss";
 
+/* Every color of the website lives here; components use the names (bg-pitch, text-muted). */
+@theme {
+  --color-ground: #f5f7f3;
+  --color-ink: #10231a;
+  --color-muted: #465a4f;
+  --color-line: #d3ddd5;
+  --color-edge: #6d8276;
+  --color-tint: #e2eee5;
+  --color-pitch: #0d5934;
+  --color-pitch-deep: #0a4528;
+  --color-chalk: #cfe3d6;
+  --color-bib: #ffd21f;
+  --color-danger: #a02a1c;
+
+  /* One bib per team, in the order of the draw. */
+  --color-team-1: #ffd21f;
+  --color-team-2: #1c4ec0;
+  --color-team-3: #c42d1a;
+  --color-team-4: #1a1d1c;
+
+  --animate-line-up: line-up 260ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+
+  @keyframes line-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+}
+
 @theme inline {
-  --font-sans: Arial, Helvetica, sans-serif;
+  --font-sans: var(--font-archivo), Arial, Helvetica, sans-serif;
 }
 
 :root {
+  --focus: var(--color-pitch);
   color-scheme: light;
-  background: #f7f9f8;
-  color: #163b2a;
+  background: var(--color-ground);
+  color: var(--color-ink);
 }
 
 body {
@@ -18,15 +49,34 @@ body {
 }
 
 ::selection {
-  background: #c4e8d3;
-  color: #163b2a;
+  background: var(--color-bib);
+  color: var(--color-ink);
 }
 
 :focus-visible {
-  outline: 3px solid #286548;
-  outline-offset: 5px;
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 
 html {
-  scrollbar-color: #7d9e8c #f7f9f8;
+  scrollbar-color: var(--color-edge) var(--color-ground);
+}
+
+/* The wide cut of the family, for titles and shirt numbers. */
+@utility font-display {
+  font-stretch: 116%;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* Extends a strip of the centered column to both edges of the window. */
+@utility bleed-pitch {
+  background: var(--color-pitch);
+  box-shadow: 0 0 0 100vmax var(--color-pitch);
+  clip-path: inset(0 -100vmax);
+}
+
+/* The default ring disappears on dark surfaces. */
+@utility on-pitch {
+  --focus: var(--color-bib);
 }

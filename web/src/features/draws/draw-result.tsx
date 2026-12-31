@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { type SessionResponse } from "../access/access-client";
-import { PrivateWorkspace, secondaryClass, usePrivateError } from "../access/private-workspace";
+import { buttonClass, PrivateWorkspace, secondaryClass, usePrivateError } from "../access/private-workspace";
 import { formatRating, formatDate } from "@/lib/format";
 import { getDraw, type Draw } from "./draws-client";
 
@@ -17,6 +17,54 @@ export function drawText(draw: Draw) {
     ),
   ].join("\n");
 }
+/** Opens WhatsApp with the same text as "Copiar times"; the person picks the chat and sends it. */
+export function whatsappUrl(draw: Draw) {
+  return `https://wa.me/?text=${encodeURIComponent(drawText(draw))}`;
+}
+
+// The API always returns teams 1 to 4. The number is on the card, so color is never the only sign.
+const bibs: Record<number, string> = {
+  1: "bg-team-1 text-ink",
+  2: "bg-team-2 text-white",
+  3: "bg-team-3 text-white",
+  4: "bg-team-4 text-white",
+};
+
+function TeamCard({ team, position }: { team: Draw["teams"][number]; position: number }) {
+  return (
+    <section
+      className={`flex min-w-0 flex-col rounded-xl p-3 [--focus:currentColor] motion-safe:animate-line-up sm:p-5 ${bibs[team.number] ?? "bg-team-4 text-white"}`}
+      style={{ animationDelay: `${position * 60}ms` }}
+      aria-label={`Time ${team.number}`}
+    >
+      <h2 className="font-display flex items-baseline justify-between text-lg sm:text-2xl">
+        Time <span className="text-4xl leading-none sm:text-6xl">{team.number}</span>
+      </h2>
+      <ol className="mt-2 flex-1 sm:mt-4">
+        {team.players.map((player) => (
+          <li key={player.id} className="flex items-baseline justify-between gap-2">
+            <Link
+              href={`/jogadores/${player.id}`}
+              className="my-0.5 line-clamp-2 min-w-0 flex-1 leading-snug font-semibold underline-offset-4 [overflow-wrap:anywhere] hover:underline sm:my-1.5 sm:text-lg"
+            >
+              {player.name}
+            </Link>
+            <span className="shrink-0 text-sm tabular-nums">{formatRating(player.rating)}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-2 flex flex-wrap justify-between gap-x-2 border-t border-current pt-2 text-xs sm:mt-4 sm:pt-3 sm:text-sm">
+        <span>
+          Soma <strong className="tabular-nums">{formatRating(team.total)}</strong>
+        </span>{" "}
+        <span>
+          Média <strong className="tabular-nums">{formatRating(team.average)}</strong>
+        </span>
+      </p>
+    </section>
+  );
+}
+
 function ResultContent({ id, session }: { id: string; session: SessionResponse }) {
   const query = useQuery({
     queryKey: ["draw", session.groupId, session.identityId, id],
@@ -29,7 +77,7 @@ function ResultContent({ id, session }: { id: string; session: SessionResponse }
   if (query.isError)
     return (
       <div>
-        <p role="alert" className="text-[#8b3028]">
+        <p role="alert" className="text-danger">
           Não foi possível abrir este sorteio. Ele pode não estar disponível no seu grupo.
         </p>
         <button className={`${secondaryClass} mt-5`} onClick={() => void query.refetch()}>
@@ -48,8 +96,17 @@ function ResultContent({ id, session }: { id: string; session: SessionResponse }
   }
   return (
     <div>
-      <p className="text-[#3c5b4b]">Sorteio de {formatDate(draw.createdAt)}</p>
-      <div className="mt-5 flex flex-wrap items-center gap-4">
+      <p className="text-muted">Sorteio de {formatDate(draw.createdAt)}</p>
+      {/* Two by two even on phones, so one screenshot shows the four teams. */}
+      <div className="-mx-3 mt-4 grid grid-cols-2 gap-2 sm:mx-0 sm:gap-4">
+        {draw.teams.map((team, position) => (
+          <TeamCard key={team.number} team={team} position={position} />
+        ))}
+      </div>
+      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
+        <a className={buttonClass} href={whatsappUrl(draw)} target="_blank" rel="noreferrer">
+          Enviar no WhatsApp
+        </a>
         <button className={secondaryClass} onClick={copy}>
           Copiar times
         </button>
@@ -65,52 +122,17 @@ function ResultContent({ id, session }: { id: string; session: SessionResponse }
           {notice}
         </p>
       ) : null}
-      <div className="mt-9 grid grid-cols-1 gap-x-10 gap-y-10 md:grid-cols-2">
-        {draw.teams.map((team) => (
-          <section key={team.number} className="min-w-0" aria-label={`Time ${team.number}`}>
-            <h2 className="border-b border-[#6b8576] pb-4 text-2xl font-bold">
-              Time {team.number}
-            </h2>
-            <ol className="divide-y divide-[#d6e2db]">
-              {team.players.map((player) => (
-                <li
-                  key={player.id}
-                  className="flex min-h-16 items-center justify-between gap-4 py-4"
-                >
-                  <Link
-                    href={`/jogadores/${player.id}`}
-                    className="min-w-0 font-semibold underline underline-offset-4 [overflow-wrap:anywhere]"
-                  >
-                    {player.name}
-                  </Link>
-                  <span className="shrink-0 text-sm text-[#3c5b4b] tabular-nums">
-                    {formatRating(player.rating)}
-                  </span>
-                </li>
-              ))}
-            </ol>
-            <p className="mt-4 text-sm text-[#3c5b4b]">
-              Soma{" "}
-              <strong className="mr-4 text-[#163b2a] tabular-nums">
-                {formatRating(team.total)}
-              </strong>{" "}
-              Média{" "}
-              <strong className="text-[#163b2a] tabular-nums">{formatRating(team.average)}</strong>
-            </p>
-          </section>
-        ))}
-      </div>
-      <section className="mt-12 border-t border-[#d6e2db] pt-8" aria-labelledby="balance-heading">
-        <h2 id="balance-heading" className="text-2xl font-bold">
+      <section className="mt-12 border-t border-line pt-8" aria-labelledby="balance-heading">
+        <h2 id="balance-heading" className="font-display text-2xl">
           Como estes times foram montados
         </h2>
-        <p className="mt-4 max-w-[65ch] leading-relaxed text-[#3c5b4b]">
+        <p className="mt-4 max-w-[65ch] leading-relaxed text-muted">
           O sorteio busca diminuir a diferença entre as somas das notas dos times. Neste resultado,
           a diferença entre a maior e a menor soma é{" "}
           <strong className="tabular-nums">{formatRating(draw.spread)}</strong>. O equilíbrio das
           notas ajuda na organização; o resultado em campo depende de quem joga.
         </p>
-        <p className="mt-4 max-w-[65ch] text-sm leading-relaxed text-[#3c5b4b]">
+        <p className="mt-4 max-w-[65ch] text-sm leading-relaxed text-muted">
           As notas acima são as que valiam no momento do sorteio. Novas avaliações não alteram este
           registro. As notas são exibidas com duas casas decimais; os totais usam a precisão
           completa.

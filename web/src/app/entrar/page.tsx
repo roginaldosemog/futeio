@@ -19,7 +19,7 @@ export default function LoginPage() {
       description="Entre com sua conta Google ou e-mail e senha para administrar a pelada."
     >
       <AdminLogin googleConfig={googleConfig} />
-      <p className="mt-8 border-t border-[#d6e2db] pt-6 text-sm leading-relaxed text-[#3c5b4b]">
+      <p className="mt-8 border-t border-line pt-6 text-sm leading-relaxed text-muted">
         Para entrar como jogador, reabra seu link pessoal. Se ele não funcionar, peça outro ao
         administrador da pelada.
       </p>

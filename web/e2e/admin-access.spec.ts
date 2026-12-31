@@ -47,7 +47,7 @@ test('rejects a wrong password and an unknown email with the same recoverable me
 test('creates a protected session, rejects logout without CSRF and revokes access when leaving', async ({ page, context }) => {
   await page.goto('/entrar');
   expect((await attemptLogin(page, TEST_ADMIN_EMAIL, TEST_ADMIN_PASSWORD)).status()).toBe(200);
-  await expect(page).toHaveURL(/\/administracao$/);
+  await expect(page).toHaveURL(/\/jogadores$/);
   await expect(page.getByRole('button', { name: 'Sair', exact: true })).toBeVisible();
   expect((await page.request.get('/api/v1/auth/me')).status()).toBe(200);
 

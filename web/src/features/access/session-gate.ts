@@ -27,12 +27,9 @@ type Verification =
 
 export function useSessionGate({
   adminOnly = false,
-  nonAdminPath = "/entrar",
 }: {
-  /** Require an administrator session. */
+  /** Require an administrator session; a signed-in player goes to the roster. */
   adminOnly?: boolean;
-  /** Where a signed-in player is sent when `adminOnly` refuses them. */
-  nonAdminPath?: string;
 } = {}): SessionGate {
   const router = useRouter();
   const [verification, setVerification] = useState<Verification>({ status: "checking" });
@@ -42,7 +39,7 @@ export function useSessionGate({
     currentSession(controller.signal)
       .then((session) => {
         if (controller.signal.aborted) return;
-        if (adminOnly && session.role !== "ADMIN") router.replace(nonAdminPath);
+        if (adminOnly && session.role !== "ADMIN") router.replace("/jogadores");
         else setVerification({ status: "granted", session });
       })
       .catch((error: unknown) => {
@@ -51,7 +48,7 @@ export function useSessionGate({
         else setVerification({ status: "unavailable" });
       });
     return () => controller.abort();
-  }, [adminOnly, nonAdminPath, attempt, router]);
+  }, [adminOnly, attempt, router]);
   const retry = useCallback(() => {
     setVerification({ status: "checking" });
     setAttempt((value) => value + 1);

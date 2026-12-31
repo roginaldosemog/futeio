@@ -21,20 +21,10 @@ function HistoryContent({ session }: { session: SessionResponse }) {
   if (expired) return <p role="status">Verificando seu acesso...</p>;
   return (
     <div>
-      {session.role === "ADMIN" ? (
-        <Link href="/administracao/sorteios" className={buttonClass}>
-          Montar novos times
-        </Link>
-      ) : null}
-      {query.isSuccess && query.data.length ? (
-        <p className="mt-6 text-sm text-[#3c5b4b]">Até 50 sorteios mais recentes.</p>
-      ) : null}
       {query.isPending ? (
-        <p role="status" className="mt-6">
-          Carregando sorteios...
-        </p>
+        <p role="status">Carregando sorteios...</p>
       ) : query.isError ? (
-        <div className="mt-6">
+        <div>
           <p role="alert" className="text-[#8b3028]">
             Não foi possível carregar os sorteios.
           </p>
@@ -43,27 +33,30 @@ function HistoryContent({ session }: { session: SessionResponse }) {
           </button>
         </div>
       ) : !query.data.length ? (
-        <p className="mt-8 leading-relaxed text-[#3c5b4b]">
-          Nenhum sorteio registrado ainda. Os times aparecerão aqui quando o administrador fizer o
-          primeiro.
-        </p>
+        <>
+          <p className="leading-relaxed text-[#3c5b4b]">
+            Nenhum sorteio ainda. Os times ficam guardados aqui.
+          </p>
+          {session.role === "ADMIN" ? (
+            <Link href="/sortear" className={`${buttonClass} mt-6`}>
+              Sortear times
+            </Link>
+          ) : null}
+        </>
       ) : (
         <ol
           aria-label="Sorteios registrados"
-          className="mt-8 divide-y divide-[#d6e2db] border-y border-[#d6e2db]"
+          className="divide-y divide-[#d6e2db] border-y border-[#d6e2db]"
         >
           {query.data.map((draw) => (
             <li key={draw.id}>
               <Link
                 href={`/sorteios/${draw.id}`}
-                className="flex min-h-24 flex-wrap items-center justify-between gap-4 rounded-lg py-5 hover:bg-[#edf3ef]"
+                className="flex min-h-16 flex-wrap items-center justify-between gap-4 rounded-lg py-4 hover:bg-[#edf3ef]"
               >
-                <div>
-                  <p className="font-semibold underline underline-offset-4">
-                    Times de {formatDate(draw.createdAt)}
-                  </p>
-                  <p className="mt-2 text-sm text-[#3c5b4b]">4 times · 20 jogadores</p>
-                </div>
+                <p className="font-semibold underline underline-offset-4">
+                  Times de {formatDate(draw.createdAt)}
+                </p>
                 <p className="text-sm text-[#3c5b4b]">
                   Diferença nas somas:{" "}
                   <strong className="tabular-nums">{formatRating(draw.spread)}</strong>
@@ -77,5 +70,9 @@ function HistoryContent({ session }: { session: SessionResponse }) {
   );
 }
 export function DrawHistory() {
-  return <PrivateWorkspace>{(session) => <HistoryContent session={session} />}</PrivateWorkspace>;
+  return (
+    <PrivateWorkspace title="Histórico de times">
+      {(session) => <HistoryContent session={session} />}
+    </PrivateWorkspace>
+  );
 }

@@ -8,7 +8,7 @@ O código do piloto é público; os dados e acessos da pelada são privados. A b
 4. Aguarde a revisão do mantenedor e os checks `History secret scan` e `Website, Firebase emulators and Chrome`. Não faça push direto ou force push na `main`.
 5. Mudanças na autorização, nos workflows, nas credenciais, nas dependências de autenticação ou no armazenamento exigem atenção especial na revisão.
 
-O mantenedor publica pela CLI Vercel após validar a CI. Push no GitHub não faz deploy automático. Credenciais de produção pertencem somente ao ambiente Production; um colaborador não precisa delas para contribuir.
+O repositório está conectado à Vercel: o merge na `main` publica o site em produção, e por isso só acontece com a CI aprovada. Cada pull request pode receber uma prévia da Vercel, sem login nem dados, porque ela não tem credenciais. Prévias de forks exigem autorização do mantenedor. Credenciais de produção pertencem somente ao ambiente Production; um colaborador não precisa delas para contribuir.
 
 A política em `.github/main-protection.json` exige pull request, os dois checks aprovados pelo aplicativo GitHub Actions, branch atualizada, histórico linear e conversas resolvidas. Ela também bloqueia force push e exclusão da `main` e se aplica aos administradores. A aplicação efetiva deve ser conferida pela API/interface do GitHub; `CODEOWNERS` sozinho não bloqueia pushes.
 

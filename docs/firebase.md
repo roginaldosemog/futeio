@@ -2,7 +2,7 @@
 
 Decisão vigente: [ADR 0010](adr/0010-vercel-spark-blob-privado.md). Não ative Blaze para este piloto. App Hosting, Cloud Storage e TTL gerenciado não são usados em produção.
 
-O piloto foi publicado em [fute-io.vercel.app](https://fute-io.vercel.app), projeto Vercel `fute-io`, escopo Hobby `igor-gomes-projects`, com Firebase `fute-io`. O domínio próprio `fute.io` não foi comprado ou configurado. A versão inicial foi publicada a partir de `codex/website-firebase`; a preparação de colaboração promoveu o website para `main`, a base estável. A API compatível com mobile foi publicada a partir da branch `codex/mobile-firebase-api`, sem merge na principal; veja [M4](entregas/M4-mobile-firebase.md). A integração de deploy automático por Git não está conectada. Fazer push no GitHub executa a CI, mas não publica sozinho na Vercel. Veja as [evidências e limitações iniciais](entregas/F2-google-spark-vercel.md) e a [preparação da main](entregas/F3-colaboracao-privada.md).
+O piloto foi publicado em [fute-io.vercel.app](https://fute-io.vercel.app), projeto Vercel `fute-io`, escopo Hobby `igor-gomes-projects`, com Firebase `fute-io`. O domínio próprio `fute.io` não foi comprado ou configurado. A versão inicial foi publicada a partir de `codex/website-firebase`; a preparação de colaboração promoveu o website para `main`, a base estável. A API compatível com mobile foi publicada a partir da branch `codex/mobile-firebase-api`, sem merge na principal; veja [M4](entregas/M4-mobile-firebase.md). Desde 2027-01-01 o projeto Vercel está conectado ao repositório: o merge na `main` publica em produção. Até essa data, a publicação era feita pela CLI, como registram as entregas. Veja as [evidências e limitações iniciais](entregas/F2-google-spark-vercel.md) e a [preparação da main](entregas/F3-colaboracao-privada.md).
 
 ## Contas e administrador
 
@@ -32,6 +32,8 @@ Não configure hosts de emulador, `STORAGE_EMULATOR_HOST` ou `FIREBASE_STORAGE_B
 
 Previews devem ficar sem credenciais de produção. Para testes externos de previews, use projeto Firebase/store/segredos separados e domínio autorizado próprio. Não publique dados reais por engano em previews.
 
+Com o repositório conectado, a Vercel cria uma prévia para cada branch enviada. Como as variáveis acima existem somente em Production, login e dados não funcionam nela: a prévia serve para conferir páginas públicas. Mantenha ligada a proteção de forks do projeto, que exige autorização antes de construir código de terceiros.
+
 ## Rules e índices Spark
 
 Execute `pnpm exec firebase deploy --project SEU_ID --only firestore:rules,firestore:indexes`. O alias padrão continua sendo um projeto demo para reduzir acidentes. Não faça deploy de Storage em produção.
@@ -42,7 +44,13 @@ Rules negam acesso direto do cliente ao Firestore. O Admin SDK usa IAM e exige a
 
 1. Configure todas as variáveis Production antes da primeira publicação.
 2. Em Authentication > Settings > Authorized domains, acrescente o hostname da produção Vercel, preservando os existentes. Confirme também Google habilitado. Se usar domínio próprio depois, atualize `APP_ORIGIN`, os domínios autorizados e publique novamente.
-3. Execute os checks do README e publique com a CLI autenticada: `pnpm dlx vercel@66.1.0 --prod`, com projeto/root directory previamente vinculados. Revise os arquivos incluídos; `.env.firebase`, `.firebase`, `.vercel`, caches e chaves não podem entrar no upload. A CLI não deve conectar um plano pago automaticamente.
+3. Execute os checks do README, abra um pull request e faça o merge com a CI aprovada. A Vercel constrói a `main` e troca o endereço público quando o build termina. Confira na Vercel se o deployment do commit ficou `Ready`.
+
+   O merge publica somente o site. Publique Rules e índices novos antes do merge que depende deles, com o comando da seção anterior. Mudanças de variáveis só valem após uma nova publicação.
+
+   Para desfazer, use Instant Rollback na Vercel. Depois dele os merges deixam de trocar o endereço público até que um deployment seja promovido, então promova a correção ao terminar.
+
+   A CLI autenticada continua disponível como reserva, se a integração falhar: `pnpm dlx vercel@66.1.0 --prod`, com projeto/root directory previamente vinculados e a partir de uma cópia limpa da `main`. Não a use junto com o merge, para não publicar duas vezes. Revise os arquivos incluídos; `.env.firebase`, `.firebase`, `.vercel`, caches e chaves não podem entrar no upload. A CLI não deve conectar um plano pago automaticamente.
 
    No `.vercelignore`, `/api/` exclui o workspace antigo e `/mobile/` mantém o cliente nativo fora do upload web. Preserve `packages/contracts` no upload: web e mobile compartilham os tipos REST. Não use `api` sem ancoragem: esse padrão também exclui `web/src/app/api`. Confirme que o build publicado lista `/api/v1/[...path]`, `/api/maintenance` e `/acesso/aplicativo`, além de testar os endpoints na URL real.
 4. Verifique login Google e e-mail/senha com o UID configurado, rejeição de outro UID, logout, link do jogador, edição de perfil/foto, avaliações e sorteio. Testes com emulador são evidência distinta do login real publicado.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { ListSkeleton } from "@/components/skeleton";
 import { type SessionResponse } from "../access/access-client";
 import { PrivateWorkspace, secondaryClass, usePrivateError } from "../access/private-workspace";
 import { PlayerListToolbar, usePlayerListView } from "./player-list-view";
@@ -15,7 +16,7 @@ function RosterContent({ session }: { session: SessionResponse }) {
   const view = usePlayerListView(players);
   const expired = usePrivateError(query.error);
   if (expired) return <p role="status">Verificando seu acesso...</p>;
-  if (query.isPending) return <p role="status">Carregando jogadores...</p>;
+  if (query.isPending) return <ListSkeleton label="Carregando jogadores..." />;
   const admin = session.role === "ADMIN";
   const failure = query.isError ? (
     <div className="mt-8">

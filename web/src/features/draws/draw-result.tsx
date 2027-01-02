@@ -5,7 +5,10 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { type SessionResponse } from "../access/access-client";
 import { buttonClass, PrivateWorkspace, secondaryClass, usePrivateError } from "../access/private-workspace";
+import { CopyIcon, SendIcon } from "@/components/icons";
+import { TeamsSkeleton } from "@/components/skeleton";
 import { formatRating, formatDate } from "@/lib/format";
+import { bibClass } from "./bibs";
 import { getDraw, type Draw } from "./draws-client";
 
 export function drawText(draw: Draw) {
@@ -22,18 +25,10 @@ export function whatsappUrl(draw: Draw) {
   return `https://wa.me/?text=${encodeURIComponent(drawText(draw))}`;
 }
 
-// The API always returns teams 1 to 4. The number is on the card, so color is never the only sign.
-const bibs: Record<number, string> = {
-  1: "bg-team-1 text-ink",
-  2: "bg-team-2 text-white",
-  3: "bg-team-3 text-white",
-  4: "bg-team-4 text-white",
-};
-
 function TeamCard({ team, position }: { team: Draw["teams"][number]; position: number }) {
   return (
     <section
-      className={`flex min-w-0 flex-col rounded-xl p-3 [--focus:currentColor] motion-safe:animate-line-up sm:p-5 ${bibs[team.number] ?? "bg-team-4 text-white"}`}
+      className={`flex min-w-0 flex-col rounded-xl p-3 [--focus:currentColor] motion-safe:animate-line-up sm:p-5 ${bibClass(team.number)}`}
       style={{ animationDelay: `${position * 60}ms` }}
       aria-label={`Time ${team.number}`}
     >
@@ -45,6 +40,7 @@ function TeamCard({ team, position }: { team: Draw["teams"][number]; position: n
           <li key={player.id} className="flex items-baseline justify-between gap-2">
             <Link
               href={`/jogadores/${player.id}`}
+              title={player.name}
               className="my-0.5 line-clamp-2 min-w-0 flex-1 leading-snug font-semibold underline-offset-4 [overflow-wrap:anywhere] hover:underline sm:my-1.5 sm:text-lg"
             >
               {player.name}
@@ -73,7 +69,7 @@ function ResultContent({ id, session }: { id: string; session: SessionResponse }
   const [notice, setNotice] = useState<string>();
   const expired = usePrivateError(query.error);
   if (expired) return <p role="status">Verificando seu acesso...</p>;
-  if (query.isPending) return <p role="status">Carregando os times...</p>;
+  if (query.isPending) return <TeamsSkeleton label="Carregando os times..." />;
   if (query.isError)
     return (
       <div>
@@ -104,10 +100,17 @@ function ResultContent({ id, session }: { id: string; session: SessionResponse }
         ))}
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
-        <a className={buttonClass} href={whatsappUrl(draw)} target="_blank" rel="noreferrer">
+        <a
+          className={`${buttonClass} gap-2`}
+          href={whatsappUrl(draw)}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <SendIcon />
           Enviar no WhatsApp
         </a>
-        <button className={secondaryClass} onClick={copy}>
+        <button className={`${secondaryClass} gap-2`} onClick={copy}>
+          <CopyIcon />
           Copiar times
         </button>
         <Link
@@ -162,7 +165,10 @@ function ResultContent({ id, session }: { id: string; session: SessionResponse }
 }
 export function DrawResult({ id }: { id: string }) {
   return (
-    <PrivateWorkspace title="Times sorteados">
+    <PrivateWorkspace
+      title="Times sorteados"
+      skeleton={<TeamsSkeleton label="Verificando seu acesso..." />}
+    >
       {(session) => <ResultContent key={id} id={id} session={session} />}
     </PrivateWorkspace>
   );

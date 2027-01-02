@@ -1,6 +1,6 @@
 # Estados do website
 
-Atualizado em 2026-12-31. Equivalente no aplicativo: [estados do aplicativo](mobile-estados.md).
+Atualizado em 2027-01-01. Equivalente no aplicativo: [estados do aplicativo](mobile-estados.md).
 
 ## Páginas
 
@@ -18,6 +18,10 @@ A ordem por nota usa os valores de quando foi escolhida: corrigir uma nota não 
 ## Aparência
 
 Cores e fonte ficam em `web/src/app/globals.css`; os componentes usam os nomes (`bg-pitch`, `text-muted`, `font-display`), sem valores soltos. Cada time tem uma cor de colete (`team-1` a `team-4`) e o número sempre escrito, para a cor não ser o único sinal. Em superfície escura, `on-pitch` troca a cor do foco. A fonte Archivo é baixada no build e servida pelo próprio site.
+
+- Ícones: `web/src/components/icons.tsx`, um traço só e sempre ao lado de texto.
+- Carregamento: `web/src/components/skeleton.tsx` guarda o lugar do conteúdo; o texto continua anunciado. O da sessão espera 200 ms, para uma verificação rápida não piscar.
+- Botões usam `pressable`, que responde ao toque e respeita movimento reduzido. `dangerClass` fica só no passo que não tem volta.
 
 ## Fluxos
 

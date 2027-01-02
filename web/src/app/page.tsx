@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { bibClass } from "@/features/draws/bibs";
 
 export default function HomePage() {
   return (
@@ -13,7 +14,7 @@ export default function HomePage() {
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-5 px-6 py-5 sm:px-10">
         <p className="font-display text-2xl">Futeio</p>
         <Link
-          className="inline-flex min-h-12 items-center rounded-xl border border-chalk px-5 py-3 font-semibold transition-colors hover:bg-pitch-deep motion-reduce:transition-none"
+          className="inline-flex min-h-12 items-center rounded-xl border border-chalk px-5 py-3 font-semibold pressable hover:bg-pitch-deep"
           href="/entrar"
         >
           Entrar
@@ -21,7 +22,7 @@ export default function HomePage() {
       </header>
 
       <main
-        className="mx-auto flex w-full max-w-6xl flex-1 items-center justify-between gap-12 px-6 py-16 sm:px-10 sm:py-24"
+        className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-10 px-6 py-12 sm:px-10 sm:py-24 lg:flex-row lg:items-center lg:justify-between"
         id="conteudo"
       >
         <div>
@@ -36,7 +37,7 @@ export default function HomePage() {
           <div className="mt-9 flex flex-wrap items-center gap-5">
             <Link
               href="/jogadores"
-              className="inline-flex min-h-12 items-center rounded-xl bg-bib px-6 py-3 font-semibold text-ink transition-colors hover:bg-white motion-reduce:transition-none"
+              className="inline-flex min-h-12 items-center rounded-xl bg-bib px-6 py-3 font-semibold text-ink pressable hover:bg-white"
             >
               Acessar a pelada
             </Link>
@@ -53,13 +54,13 @@ export default function HomePage() {
           </p>
         </div>
         {/* The four bibs of the draw, as the teams page shows them. */}
-        <div aria-hidden="true" className="font-display hidden shrink-0 grid-cols-2 gap-3 lg:grid">
-          {["bg-team-1 text-ink", "bg-team-2", "bg-team-3", "bg-team-4"].map((bib, index) => (
+        <div aria-hidden="true" className="order-first grid w-full max-w-xs shrink-0 grid-cols-4 gap-2 font-display lg:order-none lg:w-auto lg:max-w-none lg:grid-cols-2 lg:gap-3">
+          {[1, 2, 3, 4].map((team) => (
             <span
-              key={bib}
-              className={`flex aspect-[4/5] w-36 items-center justify-center rounded-xl text-8xl ${bib}`}
+              key={team}
+              className={`flex aspect-[4/5] items-center justify-center rounded-xl text-4xl lg:w-36 lg:text-8xl ${bibClass(team)}`}
             >
-              {index + 1}
+              {team}
             </span>
           ))}
         </div>

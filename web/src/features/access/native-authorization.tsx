@@ -7,7 +7,7 @@ import type { GoogleAuthConfig } from "./google-auth";
 import type { components } from "@futeio/contracts";
 
 type State = "loading" | "login" | "ready" | "sending" | "complete" | "failed";
-const action = "mt-6 flex min-h-13 w-full items-center justify-center rounded-xl bg-pitch px-5 py-3 text-center text-base font-semibold text-white transition-colors hover:bg-pitch-deep disabled:cursor-wait disabled:bg-line disabled:text-muted motion-reduce:transition-none";
+const action = "mt-6 flex min-h-13 w-full items-center justify-center rounded-xl bg-pitch px-5 py-3 text-center text-base font-semibold text-white pressable hover:bg-pitch-deep disabled:cursor-wait disabled:bg-line disabled:text-muted";
 
 function checkedRedirect(value: unknown, state: string): string {
   if (typeof value !== "string") throw new AccessError(503);

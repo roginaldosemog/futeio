@@ -60,7 +60,7 @@ export function PlayerRow({ player, queryKey }: { player: PlayerSummary; queryKe
       </div>
       <select
         aria-label={`Sua nota para ${player.name}`}
-        className="min-h-12 w-20 shrink-0 rounded-xl border border-edge bg-white px-3 text-lg font-semibold tabular-nums"
+        className="select-arrow min-h-12 w-20 shrink-0 rounded-xl border border-edge bg-white px-3 text-lg font-semibold tabular-nums"
         value={value ?? ""}
         onChange={(event) => rating.mutate(Number(event.target.value))}
       >

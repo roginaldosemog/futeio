@@ -25,6 +25,22 @@ describe("AdminLoginForm", () => {
     await waitFor(() => expect(password).toHaveValue(""));
   });
 
+  it("shows the password on request and hides it again when the form is sent", async () => {
+    const user = userEvent.setup();
+    const onSubmit = jest.fn().mockResolvedValue(false);
+    render(<AdminLoginForm onSubmit={onSubmit} pending={false} />);
+    await user.type(screen.getByLabelText("E-mail"), "admin@example.com");
+    const password = screen.getByLabelText("Senha");
+    await user.type(password, "senha-exclusiva-do-teste");
+    await user.click(screen.getByRole("button", { name: "Mostrar senha" }));
+    expect(password).toHaveAttribute("type", "text");
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Ocultar senha" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Entrar" }));
+    expect(password).toHaveAttribute("type", "password");
+    expect(password).toHaveValue("senha-exclusiva-do-teste");
+  });
+
   it("prevents a second request while the first one is pending", async () => {
     const user = userEvent.setup();
     const onSubmit = jest.fn();

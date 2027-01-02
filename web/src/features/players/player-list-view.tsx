@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type KeyboardEvent } from "react";
+import { SearchIcon } from "@/components/icons";
 import { inputClass } from "../access/private-workspace";
 
 export type PlayerSort = "name" | "rating";
@@ -94,16 +95,19 @@ export function PlayerListToolbar({
       <div className="min-w-0 flex-1 basis-64">
         <label className="block font-semibold">
           Buscar jogador
-          <input
-            className={inputClass}
-            type="search"
-            autoComplete="off"
-            enterKeyHint={onEnter ? "done" : "search"}
-            value={search}
-            onChange={(event) => onSearch(event.target.value)}
-            onKeyDown={handleKey}
-            aria-describedby={hint ? hintId : undefined}
-          />
+          <span className="relative block">
+            <SearchIcon className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted" />
+            <input
+              className={`${inputClass} pl-12`}
+              type="search"
+              autoComplete="off"
+              enterKeyHint={onEnter ? "done" : "search"}
+              value={search}
+              onChange={(event) => onSearch(event.target.value)}
+              onKeyDown={handleKey}
+              aria-describedby={hint ? hintId : undefined}
+            />
+          </span>
         </label>
         {hint ? (
           <p id={hintId} role="status" className="mt-2 text-sm text-muted">

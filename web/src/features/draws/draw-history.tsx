@@ -9,6 +9,8 @@ import {
   secondaryClass,
   usePrivateError,
 } from "../access/private-workspace";
+import { ListSkeleton } from "@/components/skeleton";
+import { bibClass } from "./bibs";
 import { listDraws } from "./draws-client";
 import { formatRating, formatDate } from "@/lib/format";
 
@@ -22,7 +24,7 @@ function HistoryContent({ session }: { session: SessionResponse }) {
   return (
     <div>
       {query.isPending ? (
-        <p role="status">Carregando sorteios...</p>
+        <ListSkeleton label="Carregando sorteios..." field={false} />
       ) : query.isError ? (
         <div>
           <p role="alert" className="text-danger">
@@ -49,19 +51,34 @@ function HistoryContent({ session }: { session: SessionResponse }) {
           className="divide-y divide-line border-y border-line"
         >
           {query.data.map((draw) => (
-            <li key={draw.id}>
-              <Link
-                href={`/sorteios/${draw.id}`}
-                className="flex min-h-16 flex-wrap items-center justify-between gap-4 rounded-lg py-4 hover:bg-tint"
-              >
-                <p className="font-semibold underline underline-offset-4">
+            <li key={draw.id} className="relative py-4 hover:bg-tint">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                {/* Only the title names the link; its area covers the whole row. */}
+                <Link
+                  href={`/sorteios/${draw.id}`}
+                  className="font-semibold underline underline-offset-4 after:absolute after:inset-0"
+                >
                   Times de {formatDate(draw.createdAt)}
-                </p>
+                </Link>
                 <p className="text-sm text-muted">
                   Diferença nas somas:{" "}
                   <strong className="tabular-nums">{formatRating(draw.spread)}</strong>
                 </p>
-              </Link>
+              </div>
+              <ul aria-label="Soma de cada time" className="mt-3 grid grid-cols-4 gap-1.5 sm:max-w-md">
+                {draw.teams.map((team) => (
+                  <li
+                    key={team.number}
+                    className={`flex items-baseline justify-between gap-1 rounded-lg px-2 py-1.5 text-sm ${bibClass(team.number)}`}
+                  >
+                    <span className="font-display">
+                      <span className="sr-only">Time </span>
+                      {team.number}
+                    </span>{" "}
+                    <span className="tabular-nums">{formatRating(team.total)}</span>
+                  </li>
+                ))}
+              </ul>
             </li>
           ))}
         </ol>
@@ -71,7 +88,10 @@ function HistoryContent({ session }: { session: SessionResponse }) {
 }
 export function DrawHistory() {
   return (
-    <PrivateWorkspace title="Histórico de times">
+    <PrivateWorkspace
+      title="Histórico de times"
+      skeleton={<ListSkeleton label="Verificando seu acesso..." field={false} />}
+    >
       {(session) => <HistoryContent session={session} />}
     </PrivateWorkspace>
   );

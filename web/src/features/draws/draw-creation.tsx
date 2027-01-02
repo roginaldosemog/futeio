@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
+import { ListSkeleton } from "@/components/skeleton";
 import { AccessError } from "@/lib/api-client";
 import { type SessionResponse } from "../access/access-client";
 import {
@@ -110,7 +111,7 @@ function DrawCreationContent({ session }: { session: SessionResponse }) {
     view.setSearch("");
   }
   if (expired) return <p role="status">Verificando seu acesso...</p>;
-  if (roster.isPending) return <p role="status">Carregando jogadores...</p>;
+  if (roster.isPending) return <ListSkeleton label="Carregando jogadores..." />;
   if (roster.isError)
     return (
       <div>

@@ -35,7 +35,7 @@ export function RatingForm({
         <select
           id="player-rating"
           required
-          className={inputClass}
+          className={`${inputClass} select-arrow`}
           value={rating}
           onChange={(event) => setRating(event.target.value)}
           disabled={pending}
@@ -191,7 +191,7 @@ export function ProfileEditor({
           {hasPhoto ? (
             <button
               type="button"
-              className={secondaryClass}
+              className={`${secondaryClass} text-danger`}
               disabled={pending}
               onClick={() => void run(() => removePhoto(id), "Foto removida.")}
             >

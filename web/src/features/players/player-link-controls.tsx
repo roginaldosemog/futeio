@@ -1,7 +1,7 @@
 "use client";
 
 import { useMachine } from "@/lib/machine";
-import { buttonClass, secondaryClass } from "../access/private-workspace";
+import { buttonClass, dangerClass, secondaryClass } from "../access/private-workspace";
 import { initialLinkAccess, linkAccessTransition } from "./link-access-machine";
 import { revokeLink, rotateLink } from "./players-client";
 
@@ -96,7 +96,11 @@ export function PlayerLinkControls({
               : "Encerrar as sessões e bloquear o link atual?"}
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <button className={buttonClass} disabled={pending} onClick={confirm}>
+            <button
+              className={action === "revoke" ? dangerClass : buttonClass}
+              disabled={pending}
+              onClick={confirm}
+            >
               {pending
                 ? "Confirmando..."
                 : action === "rotate"

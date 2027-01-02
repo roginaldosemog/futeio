@@ -13,6 +13,7 @@
   --color-chalk: #cfe3d6;
   --color-bib: #ffd21f;
   --color-danger: #a02a1c;
+  --color-danger-deep: #7f1f14;
 
   /* One bib per team, in the order of the draw. */
   --color-team-1: #ffd21f;
@@ -21,6 +22,14 @@
   --color-team-4: #1a1d1c;
 
   --animate-line-up: line-up 260ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+
+  --animate-appear: appear 120ms 200ms backwards;
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
 
   @keyframes line-up {
     from {
@@ -58,6 +67,12 @@ body {
   outline-offset: 3px;
 }
 
+button:not(:disabled),
+select:not(:disabled),
+summary {
+  cursor: pointer;
+}
+
 html {
   scrollbar-color: var(--color-edge) var(--color-ground);
 }
@@ -69,11 +84,38 @@ html {
   letter-spacing: -0.02em;
 }
 
-/* Extends a strip of the centered column to both edges of the window. */
+/* Extends a strip of the centered column to both edges of the window, without adding scroll. */
 @utility bleed-pitch {
-  background: var(--color-pitch);
-  box-shadow: 0 0 0 100vmax var(--color-pitch);
-  clip-path: inset(0 -100vmax);
+  border-image: conic-gradient(var(--color-pitch) 0 0) fill 0 / 0 / 0 100vmax;
+}
+
+/* Answers the tap at once, before the network does. */
+@utility pressable {
+  transition:
+    background-color 150ms,
+    color 150ms,
+    scale 120ms;
+
+  &:active:not(:disabled) {
+    scale: 0.97;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:active {
+      scale: none;
+    }
+  }
+}
+
+/* The native arrow touches the border in some browsers. */
+@utility select-arrow {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310231a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 0.75rem center;
+  background-repeat: no-repeat;
+  background-size: 1rem;
 }
 
 /* The default ring disappears on dark surfaces. */

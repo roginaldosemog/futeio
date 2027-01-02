@@ -41,7 +41,7 @@ No aplicativo, a sessão usa SecureStore e Bearer, sem cookies. Google abre a au
 
 ## Publicar
 
-Siga [a configuração Vercel + Firebase Spark](docs/firebase.md). Ela cobre credenciais de servidor, Blob privado, Google/e-mail, Rules e limpeza diária. O piloto utiliza as cotas gratuitas; limites podem suspender recursos. Não exige ativar Blaze.
+O merge na `main` publica o site na Vercel. Para preparar o ambiente, siga [a configuração Vercel + Firebase Spark](docs/firebase.md). Ela cobre credenciais de servidor, Blob privado, Google/e-mail, Rules e limpeza diária. O piloto utiliza as cotas gratuitas; limites podem suspender recursos. Não exige ativar Blaze.
 
 Veja [a decisão de hospedagem](docs/adr/0010-vercel-spark-blob-privado.md), [a migração Firebase](docs/adr/0008-website-firebase.md), [compatibilidade](docs/compatibilidade.md) e [evidências da entrega inicial](docs/entregas/F1-website-firebase.md).
 
